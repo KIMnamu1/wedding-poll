@@ -1,6 +1,6 @@
 # 청첩장 모임 일정표
 
-날짜와 시간대별로 가능한 사람을 모아 볼 수 있는 모바일 투표 달력입니다. 초대 링크로 접속해 이름과 가능한 시간을 입력하세요. 같은 브라우저에서 기존 응답을 수정하거나 삭제할 수 있습니다. 링크가 있는 사람에게는 이름과 가능 시간이 공개됩니다.
+날짜와 시간대별로 가능한 사람을 모아 볼 수 있는 모바일 투표 달력입니다. 초대 링크로 접속해 이름을 입력하고 2027년 1월부터 3월까지 날짜를 선택하세요. 시와 분을 스크롤한 다음 ‘시간 추가’를 누르고 ‘내 가능 시간 저장’으로 제출하세요. 같은 브라우저에서 기존 응답을 수정하거나 삭제할 수 있습니다. 링크가 있는 사람에게는 이름과 가능 시간이 공개됩니다.
 
 ## 직접 호스팅하기
 
@@ -17,7 +17,7 @@ function digest(s) {
 }
 function json(x){return ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON)}
 function slotOK(s){
-  if(typeof s!=='string'||!/^\d{4}-\d\d-\d\dT(12|14|18|19|20):00$/.test(s))return false;
+  if(typeof s!=='string'||!/^2027-0[123]-\d\dT(?:[01]\d|2[0-3]):[0-5]\d$/.test(s))return false;
   const d=new Date(s+'+09:00');
   return !isNaN(d.getTime())&&Utilities.formatDate(d,'Asia/Seoul',"yyyy-MM-dd'T'HH:mm")===s;
 }
