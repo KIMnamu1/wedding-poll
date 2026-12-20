@@ -51,17 +51,19 @@ body:has(dialog[open]){overflow:hidden}header{padding:17px 16px 14px}#best{margi
 dialog{padding:20px;overscroll-behavior:contain}dialog button[aria-label='닫기']{background:var(--s);width:32px;height:32px;font-size:22px;border-radius:50%}#when{padding:20px;max-height:90dvh}#when h2{font-size:18px}#when h3{font-size:14px;margin:18px 0 8px}#when .clock{height:122px}#when .wheel button{touch-action:pan-y}#when .wheel button.chosen{font-size:21px}#when #addTime{width:100%;margin-top:14px;border-radius:12px;min-height:48px}#heat-slots{display:flex;flex-wrap:wrap;max-height:145px;overflow-y:auto;gap:8px;margin-top:0}.slot{border-radius:10px;font-size:14px;min-width:calc(50% - 4px);background:white;flex:1}#heat-slots .slot span:last-child{font:500 13px 'IBM Plex Sans KR',sans-serif}.slot.mine{color:white}#slotInfo{margin:9px 0 0}#content article{display:grid;gap:7px}#content article p{font-size:13px}#content article .minor{min-height:36px;font-size:13px}.fit{color:var(--b);border-color:#bfdbfe}#content .topTime{background:var(--mint);color:var(--deep)}#content p.fail{color:#b91c1c}#finalCard h2{font-size:18px;margin-bottom:6px}#finalCard .primary{margin-top:14px;width:100%}#finalCard p{overflow-wrap:anywhere}#toast{pointer-events:none}#notice button{margin-left:10px;font-size:14px;text-decoration:underline}#notice{font-size:13px}#session{font-size:12px;color:var(--m);text-align:center}#privacy{font-size:12px;margin-top:0}#content .row{flex-wrap:wrap}#content .row b{font-size:14px}.inline-icon{height:17px;width:17px}#mineList+button{font-size:13px}#quickTime{width:100%;height:44px;background:#eff6ff;color:var(--b);font-weight:600;border-radius:10px;margin-top:14px}
 @media(max-width:550px){#when{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}#when:before{content:'';display:block;width:36px;height:4px;border-radius:6px;background:#e2e8f0;margin:-9px auto 14px}}
 @media(max-width:380px){main{padding:12px}.nav button{min-width:35px}.legend{font-size:11px}.nav .mono{font-size:12px}.day{height:40px}#bestText{font-size:12px}.nav{gap:3px}#when{padding-inline:16px}}#content textarea{width:100%;font:inherit;resize:vertical;border:1px solid var(--l);border-radius:10px;padding:10px}#when #addTime:disabled{background:var(--s);color:var(--m);opacity:1}.wheel button{cursor:pointer}#mineCard{scroll-margin-block:80px}#best #top{font-size:12px}#bestText{line-height:1.5}.pill .remove{font-weight:400}#responses[disabled]{color:var(--m)}.day:disabled{opacity:.78}#share{min-height:43px}
+.nameFields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nameFields .input{min-width:0}.party{padding:0 10px;gap:5px}.party span{font-size:13px;line-height:1.25}.party small{display:block;font-size:10px}.party select{font:inherit;font-size:16px;font-weight:600;color:var(--ink);border:0;background:white;height:46px;padding:0 2px;cursor:pointer}
 </style></head><body><div class="app">
 <header><div class="row"><div><p class="eyebrow">청첩장 모임 일정표</p><h1>우리 언제 만날까?</h1></div><button id="responses">응답 확인 중</button></div>
 <button class="row" id="best"><span class="flex"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 .01 0M12 4.8l2.1 4.4 5 .65-3.65 3.43.9 4.98L12 15.9l-4.35 2.36.9-4.98L4.9 9.85l5-.65z"/></svg><span><b id="bestTitle">현재 최다 가능 시간</b><span id="bestText">친구들의 응답을 불러오고 있어요.</span></span></span><span class="mono" id="top">TOP 1</span></button></header>
 <main><div id="notice" role="alert" hidden></div>
-<label class="input flex" id="nameRow"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-6 16-6 16 0v2z"/></svg><input id="voter-name" placeholder="이름" maxlength="20" aria-label="이름" autocomplete="off"></label>
+<div class="nameFields" id="nameRow"><label class="input flex"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-6 16-6 16 0v2z"/></svg><input id="voter-name" placeholder="이름" maxlength="20" aria-label="이름" autocomplete="off"></label>
+<label class="input flex party"><span>인원<small>본인 포함</small></span><select id="partySize" aria-label="인원 (본인 포함)" disabled></select></label></div>
 <section id="calendar"><div class="row calTop"><div class="nav flex" aria-label="월 선택"><span class="mono">2027년</span><button id="m02">2월</button><button id="m03">3월</button></div><div class="legend flex"><i></i>2명 이상 <i></i>내 선택</div></div>
 <div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div id="heat-cal"></div><p id="emptyHelp">가능한 날짜를 누르면 시간을 고를 수 있어요.</p></section>
 <section id="mineCard" hidden><div class="row"><h2>내가 고른 시간</h2><button id="undoEdits" hidden>변경 취소</button></div><div id="mineList"></div><button id="erase" hidden>내 응답 삭제</button></section>
 <section id="finalCard" hidden><h2 id="finalTitle"></h2><p class="subtle" id="finalPeople"></p><button class="primary" id="calendarFile">내 캘린더에 추가</button></section>
 <div class="row tools"><button class="minor" id="results">전체 결과 보기</button><button class="minor" id="share"><svg class="inline-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .2l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-4 4a5 5 0 0 0 7 7l2-2"/></svg><span id="shareLabel">초대 링크 복사</span></button></div>
-<p class="hint" id="privacy">시간은 한국 기준이며 링크를 받은 사람에게 이름과 가능 시간이 보여요.<br>응답 수정은 투표한 기기의 같은 브라우저에서 할 수 있어요.</p></main>
+<p class="hint" id="privacy">시간은 한국 기준이며 링크를 받은 사람에게 이름, 인원과 가능 시간이 보여요.<br>응답 수정은 투표한 기기의 같은 브라우저에서 할 수 있어요.</p></main>
 <footer><div class="row"><button id="summary"><span><small id="stateText">여러 날짜 선택 가능</small><b id="my-count" aria-live="polite">0개 선택</b></span></button><button id="save-grid-btn" class="primary" disabled><span id="label">투표하기</span></button></div></footer></div>
 <dialog id="when" aria-labelledby="inspect-title"><div class="row"><h2 id="inspect-title"></h2><button id="done" aria-label="닫기">×</button></div><p class="subtle" id="slotInfo"></p>
 <h3 id="existing">제안된 시간</h3><div id="heat-slots"></div><h3>직접 선택 <span class="subtle">· 24시간제</span></h3><div class="clock"><div class="wheel" id="hour" role="spinbutton" aria-label="시" tabindex="0"></div><b>:</b><div class="wheel" id="minute" role="spinbutton" aria-label="분" tabindex="0"></div></div><button id="addTime" class="primary">시간 추가</button></dialog>
@@ -107,25 +109,31 @@ function toast(s){clearTimeout(timer);const t=$('toast');(when.open?when:modal.o
 function notice(s){$('notice').hidden=!s;$('notice').textContent=s;if(s&&device)$('notice').append(button('다시 연결',()=>sync(),'retry'))}
 function box(title,...nodes){$('heading').textContent=title;area.replaceChildren(...nodes);if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('close').onclick=()=>modal.close();
+const party=$('partySize');
+for(let n=1;n<=99;n++){const opt=el('option',n+'명');opt.value=String(n);party.append(opt)}
+party.value='1';
+const sizeOf=v=>Number.isInteger(v?.size)&&v.size>=1&&v.size<=99?v.size:1;
+const total=(group=[])=>group.reduce((n,v)=>n+sizeOf(v),0);
+const names=group=>group.map(v=>v.name+(sizeOf(v)>1?' ('+sizeOf(v)+'명)':'')).join(', ');
 function ranking(){
  const map=new Map();
  for(const v of votes)for(const s of v.slots){
   if(s<now()&&s!==fixed)continue;
-  if(!map.has(s))map.set(s,[]);map.get(s).push(v.name)
+  if(!map.has(s))map.set(s,[]);map.get(s).push(v)
  }
- return [...map].sort(([a,v],[b,w])=>w.length-v.length||a.localeCompare(b))
+ return [...map].sort(([a,v],[b,w])=>total(w)-total(v)||a.localeCompare(b))
 }
 const when=$('when'),draftKey='poll-draft-v3-'+room,storedKey='poll-device-v1';
 let lastTime='18:00',waiting=false;
 const live=()=>[...selected].sort().filter(s=>s>=now());
 const savedTimes=()=>[...(mine()?.slots||[])].filter(s=>s>=now()).sort();
-const changed=()=>field.value.trim()!==(mine()?.name||'')||live().join()!==savedTimes().join();
-function signature(){return JSON.stringify([mine()?.name||'',savedTimes()])}
+const changed=()=>Number(party.value)!==sizeOf(mine())||field.value.trim()!==(mine()?.name||'')||live().join()!==savedTimes().join();
+function signature(){return JSON.stringify([mine()?.name||'',savedTimes(),...(sizeOf(mine())>1?[sizeOf(mine())]:[])])}
 function clearDraft(){try{localStorage.removeItem(draftKey)}catch{}}
 function remember(){
  dirty=changed();
  if(!dirty){clearDraft();return}
- try{localStorage.setItem(draftKey,JSON.stringify({at:Date.now(),base:signature(),name:field.value,slots:live(),day}))}catch{}
+ try{localStorage.setItem(draftKey,JSON.stringify({at:Date.now(),base:signature(),name:field.value,size:Number(party.value),slots:live(),day}))}catch{}
 }
 function loadDraft(){
  try{
@@ -133,12 +141,12 @@ function loadDraft(){
   if(!d)return;
   if(fixed||d.base!==signature()||Date.now()-d.at>86400000){clearDraft();return}
   if(!Array.isArray(d.slots)||!d.slots.every(s=>/^2027-0[123]-\d\dT\d\d:\d\d$/.test(s))||typeof d.name!=='string')return;
-  selected=new Set(d.slots.filter(s=>inRange(s)&&s>=now()));field.value=d.name;
+  selected=new Set(d.slots.filter(s=>inRange(s)&&s>=now()));field.value=d.name;party.value=String(sizeOf(d));
   if(/^2027-0[23]-\d\d$/.test(d.day)&&inRange(d.day))day=d.day;
   dirty=changed();if(dirty)toast('작성 중이던 응답을 불러왔어요. 아직 제출 전이에요.')
  }catch{}
 }
-function revert(){field.value=mine()?.name||'';selected=new Set(savedTimes());dirty=false;clearDraft();render()}
+function revert(){party.value=String(sizeOf(mine()));field.value=mine()?.name||'';selected=new Set(savedTimes());dirty=false;clearDraft();render()}
 function toggleTime(s){
  if(!ready||busy||fixed||!inRange(s)||s<now())return false;
  if(selected.has(s))selected.delete(s);
@@ -161,7 +169,7 @@ function choose(d){
  $('existing').hidden=!times.length;
  if(!times.length)$('slotInfo').textContent='시와 분을 스크롤하고 아래 버튼을 눌러 주세요.';
  for(const s of times){
-  const on=selected.has(s),others=(counts.get(s)||[]).length-(mine()?.slots.includes(s)?1:0);
+  const on=selected.has(s),others=total(counts.get(s))-(mine()?.slots.includes(s)?sizeOf(mine()):0);
   const b=button(null,()=>{if(toggleTime(s)){when.close();toast(label(s)+(on?' 제외했어요.':' 추가했어요.'))}},'slot'+(on?' mine':''));
   b.append(el('span',s.slice(11)),el('span',on?'✓ 선택됨':others+'명'));b.setAttribute('aria-pressed',on);options.append(b)
  }
@@ -187,15 +195,15 @@ function footer(){
 }
 function render(){
  const rank=ranking(),peaks=new Map(),base=day.slice(0,7),current=now();
- for(const [s,people] of rank){const d=s.slice(0,10);if(!peaks.has(d))peaks.set(d,people.length)}
- const count=votes.length,top=fixed||rank[0]?.[0],ties=rank.filter(x=>x[1].length===rank[0]?.[1].length).length;
+ for(const [s,people] of rank){const d=s.slice(0,10);if(!peaks.has(d))peaks.set(d,total(people))}
+ const count=total(votes),top=fixed||rank[0]?.[0],ties=rank.filter(x=>total(x[1])===total(rank[0][1])).length;
  $('responses').textContent=!invited?'초대 전용':ready?count+'명 참여':waiting?'연결 중':'오프라인';
  $('responses').disabled=!ready||busy;$('results').hidden=!fixed;$('share').hidden=!!fixed;$('responses').setAttribute('aria-label',ready?count+'명 참여, 전체 결과 보기':'응답 확인 중');
  $('bestTitle').textContent=fixed?'모임 시간 확정':top?(ties>1?'가장 많이 겹치는 시간 · 공동 '+ties+'개':'가장 많이 겹치는 시간'):'가능한 날을 모두 골라 주세요';
- $('bestText').textContent=top?label(top)+' · '+(new Map(rank).get(top)?.length||0)+'명 가능':!invited?'카톡에서 받은 초대 링크로 열어 주세요.':!ready?'친구들의 응답을 확인하고 있어요.':'날짜를 누르면 시간 선택창이 열려요.';
+ $('bestText').textContent=top?label(top)+' · '+total(new Map(rank).get(top))+'명 가능':!invited?'카톡에서 받은 초대 링크로 열어 주세요.':!ready?'친구들의 응답을 확인하고 있어요.':'날짜를 누르면 시간 선택창이 열려요.';
  $('top').textContent=top?'결과 보기 ›':'';$('best').disabled=!top||busy;
  $('calendar').hidden=$('nameRow').hidden=!!fixed;$('finalCard').hidden=!fixed;
- if(fixed){$('finalTitle').textContent=label(fixed);$('finalPeople').textContent='참석 가능 · '+(new Map(rank).get(fixed)||[]).join(', ')}
+ if(fixed){$('finalTitle').textContent=label(fixed);$('finalPeople').textContent='참석 가능 · '+names(new Map(rank).get(fixed)||[])}
  months.forEach(m=>$('m'+m.slice(-2)).setAttribute('aria-pressed',String(base===m)));
  const cal=$('heat-cal');cal.replaceChildren();
  const start=new Date(base+'-01T00:00Z'),last=monthEnds[base];
@@ -214,12 +222,12 @@ function render(){
   jump.disabled=del.disabled=busy;del.setAttribute('aria-label',label(s)+' 선택 해제');chip.append(jump,del);list.append(chip)
  }
  if(!selected.size)list.append(el('p','모든 시간을 뺐어요. 응답을 지우려면 아래 삭제를 눌러 주세요.','subtle'));
- field.disabled=busy||!!fixed||!invited||!ready;
+ party.disabled=field.disabled=busy||!!fixed||!invited||!ready;
  $('share').disabled=!invited;$('results').disabled=!ready||busy;
  $('results').textContent=fixed&&owner?'확정 일정 관리':'전체 결과 보기';
  footer()
 }
-field.oninput=()=>{remember();footer()};$('undoEdits').onclick=revert;
+party.onchange=field.oninput=()=>{remember();footer()};$('undoEdits').onclick=revert;
 let requestNumber=0;
 async function sync(action='read',extra={}){
  const read=action==='read';
@@ -236,7 +244,7 @@ async function sync(action='read',extra={}){
   if(!Array.isArray(data.votes))throw Error();
   votes=data.votes.map(v=>({...v,slots:v.slots.filter(inRange)})).filter(v=>v.slots.length);fixed=inRange(data.fixed)?data.fixed:'';owner=data.admin;ready=true;notice('');
   if(!dirty||(!read&&action!=='fix')||fixed){
-   const v=mine();field.value=v?.name||'';selected=new Set(savedTimes());dirty=false;
+   const v=mine();party.value=String(sizeOf(v));field.value=v?.name||'';selected=new Set(savedTimes());dirty=false;
    if(first||action==='fix')day=(fixed||[...selected][0]||ranking()[0]?.[0]||firstDay()).slice(0,10);
    if(!read||fixed)clearDraft();else if(first)loadDraft();
    if(first&&selected.size)lastTime=[...selected][0].slice(11);
@@ -257,7 +265,7 @@ function submit(){
  if(!field.value.trim()){toast('이름을 입력해 주세요.');field.focus();return}
  const slots=live();
  if(!slots.length){toast('달력에서 가능한 날을 눌러 시간을 골라 주세요.');$('calendar').scrollIntoView({block:'center'});return}
- sync('save',{name:field.value.trim(),slots})
+ sync('save',{name:field.value.trim(),size:Number(party.value),slots})
 }
 save.onclick=submit;
 $('summary').onclick=()=>{const target=selected.size?$('mineCard'):$('calendar');target.scrollIntoView({block:'center',behavior:'smooth'})};
@@ -267,14 +275,14 @@ function confirmSlot(s){
 }
 function results(){
  if(busy||!ready)return;
- box('전체 결과 · '+votes.length+'명 참여');
+ box('전체 결과 · '+total(votes)+'명 참여');
  if(fixed){area.append(el('b','확정 · '+label(fixed)));if(owner)area.append(button('확정 취소',()=>confirmSlot('')))}
  const list=ranking();if(!list.length)area.append(el('p','아직 저장된 시간이 없어요. 첫 투표를 해 주세요.'));
  if(dirty&&!fixed)area.append(el('p','아직 저장하지 않은 변경사항은 결과에 포함되지 않아요.'));
  for(const [s,people] of list){
-  const best=people.length===list[0][1].length,a=el('article',null,best?'topTime':''),r=el('div',null,'row');
-  r.append(el('b',label(s)),el('b',people.length===votes.length&&votes.length>1?'전원 가능':people.length+'명 가능'));
-  a.append(r,el('p',people.join(', ')));
+  const best=total(people)===total(list[0][1]),a=el('article',null,best?'topTime':''),r=el('div',null,'row');
+  r.append(el('b',label(s)),el('b',total(people)+'명 '+(people.length===votes.length&&votes.length>1?'전원 가능':'가능')));
+  a.append(r,el('p',names(people)));
   if(!fixed){
    const ar=el('div',null,'row');
    if(selected.has(s))ar.append(el('b','✓ 내 선택','subtle'));
@@ -285,7 +293,7 @@ function results(){
  }
 }
 $('best').onclick=$('responses').onclick=$('results').onclick=results;
-const guestURL=()=>location.origin+location.pathname+'?v=9#'+room;
+const guestURL=()=>location.origin+location.pathname+'?v=10#'+room;
 async function copyText(text,msg){
  try{await navigator.clipboard.writeText(text);toast(msg)}
  catch{const f=el('textarea');f.readOnly=true;f.value=text;f.rows=4;box('복사하기',el('p','길게 눌러 문구를 복사하세요.'),f);f.select()}
