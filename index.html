@@ -47,7 +47,7 @@ dialog{padding:20px;overscroll-behavior:contain}dialog button[aria-label='닫기
 <button class="row" id="best"><span class="flex"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 .01 0M12 4.8l2.1 4.4 5 .65-3.65 3.43.9 4.98L12 15.9l-4.35 2.36.9-4.98L4.9 9.85l5-.65z"/></svg><span><b id="bestTitle">현재 최다 가능 시간</b><span id="bestText">친구들의 응답을 불러오고 있어요.</span></span></span><span class="mono" id="top">TOP 1</span></button></header>
 <main><div id="notice" role="alert" hidden></div>
 <label class="input flex" id="nameRow"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-6 16-6 16 0v2z"/></svg><input id="voter-name" placeholder="이름" maxlength="20" aria-label="이름" autocomplete="off"></label>
-<section id="calendar"><div class="row calTop"><div class="nav flex" aria-label="월 선택"><span class="mono">2027년</span><button id="m01">1월</button><button id="m02">2월</button><button id="m03">3월</button></div><div class="legend flex"><i></i>2명 이상 <i></i>내 선택</div></div>
+<section id="calendar"><div class="row calTop"><div class="nav flex" aria-label="월 선택"><span class="mono">2027년</span><button id="m02">2월</button><button id="m03">3월</button></div><div class="legend flex"><i></i>2명 이상 <i></i>내 선택</div></div>
 <div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div id="heat-cal"></div><p id="emptyHelp">가능한 날짜를 누르면 시간을 고를 수 있어요.</p></section>
 <section id="mineCard" hidden><div class="row"><h2>내가 고른 시간</h2><button id="undoEdits" hidden>변경 취소</button></div><div id="mineList"></div><button id="erase" hidden>내 응답 삭제</button></section>
 <section id="finalCard" hidden><h2 id="finalTitle"></h2><p class="subtle" id="finalPeople"></p><button class="primary" id="calendarFile">내 캘린더에 추가</button></section>
@@ -66,9 +66,9 @@ const now=()=>new Date(Date.now()+32400000).toISOString().slice(0,16);
 const iso=d=>d.toISOString().slice(0,10);
 const label=s=>Number(s.slice(5,7))+'월 '+Number(s.slice(8,10))+'일 ('+'일월화수목금토'[new Date(s.slice(0,10)+'T00:00:00Z').getUTCDay()]+')'+(s.length>10?' '+s.slice(11):'');
 const shift=(date,n)=>{const d=new Date(date.slice(0,7)+'-01T00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return iso(d)};
-const months=['2027-01','2027-02','2027-03'];
+const months=['2027-02','2027-03'];
 const inRange=s=>months.includes(s.slice(0,7));
-const firstDay=()=>{const d=now().slice(0,10);return inRange(d)?d:'2027-01-01'};
+const firstDay=()=>{const d=now().slice(0,10);return inRange(d)?d:'2027-02-01'};
 const padded=n=>String(n).padStart(2,'0');
 function wheel(id,max,unit){
  const w=$(id),items=[];
@@ -124,9 +124,9 @@ function loadDraft(){
   const d=JSON.parse(localStorage.getItem(draftKey));
   if(!d)return;
   if(fixed||d.base!==signature()||Date.now()-d.at>86400000){clearDraft();return}
-  if(!Array.isArray(d.slots)||!d.slots.every(s=>/^2027-0[1-3]-\d\dT\d\d:\d\d$/.test(s))||typeof d.name!=='string')return;
-  selected=new Set(d.slots.filter(s=>s>=now()));field.value=d.name;
-  if(/^2027-0[1-3]-\d\d$/.test(d.day))day=d.day;
+  if(!Array.isArray(d.slots)||!d.slots.every(s=>/^2027-0[123]-\d\dT\d\d:\d\d$/.test(s))||typeof d.name!=='string')return;
+  selected=new Set(d.slots.filter(s=>inRange(s)&&s>=now()));field.value=d.name;
+  if(/^2027-0[23]-\d\d$/.test(d.day))day=d.day;
   dirty=changed();if(dirty)toast('작성 중이던 응답을 불러왔어요. 아직 제출 전이에요.')
  }catch{}
 }
@@ -277,7 +277,7 @@ function results(){
  }
 }
 $('best').onclick=$('responses').onclick=$('results').onclick=results;
-const guestURL=()=>location.origin+location.pathname+'?v=4#'+room;
+const guestURL=()=>location.origin+location.pathname+'?v=5#'+room;
 async function copyText(text,msg){
  try{await navigator.clipboard.writeText(text);toast(msg)}
  catch{const f=el('textarea');f.readOnly=true;f.value=text;f.rows=4;box('복사하기',el('p','길게 눌러 문구를 복사하세요.'),f);f.select()}
