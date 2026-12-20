@@ -7,13 +7,13 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="청첩장 모임 · 우리 언제 만날까?">
 <meta property="og:description" content="오랜만에 만나서 맛있는 밥도 먹고 청첩장도 전하고 싶어요. 2월과 3월 중 편한 날을 골라 주세요.">
-<meta property="og:image" content="https://github.com/user-attachments/assets/c407163a-e083-4bc1-bf79-fbaf75683124">
+<meta property="og:image" content="https://kimnamu1.github.io/wedding-poll/invitation.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1720">
 <meta property="og:image:height" content="860">
 <meta property="og:image:alt" content="초록 화관 안에서 서로 마주 보는 신랑과 신부">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://github.com/user-attachments/assets/c407163a-e083-4bc1-bf79-fbaf75683124">
+<meta name="twitter:image" content="https://kimnamu1.github.io/wedding-poll/invitation.jpg">
 <title>우리 언제 만날까? · 청첩장 모임 일정표</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -287,7 +287,7 @@ function results(){
  }
 }
 $('best').onclick=$('responses').onclick=$('results').onclick=results;
-const guestURL=()=>location.origin+location.pathname+'?v=6#'+room;
+const guestURL=()=>location.origin+location.pathname+'?v=7#'+room;
 async function copyText(text,msg){
  try{await navigator.clipboard.writeText(text);toast(msg)}
  catch{const f=el('textarea');f.readOnly=true;f.value=text;f.rows=4;box('복사하기',el('p','길게 눌러 문구를 복사하세요.'),f);f.select()}
