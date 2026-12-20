@@ -80,27 +80,27 @@ const months=Object.keys(monthEnds);
 const inRange=s=>{const d=Number(s.slice(8,10));return d>=1&&d<=monthEnds[s.slice(0,7)]};
 const firstDay=()=>{const d=now().slice(0,10);return inRange(d)?d:'2027-02-01'};
 const padded=n=>String(n).padStart(2,'0');
-function wheel(id,max,unit){
+function wheel(id,max,unit,step=1){
  const w=$(id),items=[];
  const read=()=>Math.max(0,Math.min(max-1,Math.round(w.scrollTop/40)));
  let active=-1;
  function paint(){
   const n=read();if(n===active)return;
   items[active]?.classList.remove('chosen');items[n].classList.add('chosen');active=n;
-  w.setAttribute('aria-valuenow',n);w.setAttribute('aria-valuetext',padded(n)+unit);if($('when').open)updateAdd()
+  w.setAttribute('aria-valuenow',n*step);w.setAttribute('aria-valuetext',padded(n*step)+unit);if($('when').open)updateAdd()
  }
- function move(n){w.scrollTop=40*Math.max(0,Math.min(max-1,n));paint()}
- w.setAttribute('aria-valuemin',0);w.setAttribute('aria-valuemax',max-1);
+ function move(n){w.scrollTop=40*Math.max(0,Math.min(max-1,Math.round(n/step)));paint()}
+ w.setAttribute('aria-valuemin',0);w.setAttribute('aria-valuemax',(max-1)*step);
  for(let n=0;n<max;n++){
-  const b=button(padded(n),()=>move(n),'num');b.append(el('span',unit));b.tabIndex=-1;items.push(b);w.append(b)
+  const b=button(padded(n*step),()=>move(n*step),'num');b.append(el('span',unit));b.tabIndex=-1;items.push(b);w.append(b)
  }
  w.addEventListener('scroll',paint,{passive:true});w.onkeydown=e=>{
   const n=read(),keys={ArrowUp:n-1,ArrowDown:n+1,PageUp:n-5,PageDown:n+5,Home:0,End:max-1};
-  if(Object.hasOwn(keys,e.key)){e.preventDefault();move(keys[e.key])}
+  if(Object.hasOwn(keys,e.key)){e.preventDefault();move(keys[e.key]*step)}
  };
- return {read:()=>padded(read()),move}
+ return {read:()=>padded(read()*step),move}
 }
-const hour=wheel('hour',24,'시'),minute=wheel('minute',60,'분');
+const hour=wheel('hour',24,'시'),minute=wheel('minute',12,'분',5);
 let day=firstDay(),selected=new Set(),votes=[],fixed='',owner=false,busy=false,ready=false,dirty=false,device='',timer,first=true;
 const mine=()=>votes.find(v=>v.mine);
 function el(tag,s,cls){const n=document.createElement(tag);if(s!=null)n.textContent=s;if(cls)n.className=cls;return n}
@@ -293,7 +293,7 @@ function results(){
  }
 }
 $('best').onclick=$('responses').onclick=$('results').onclick=results;
-const guestURL=()=>location.origin+location.pathname+'?v=10#'+room;
+const guestURL=()=>location.origin+location.pathname+'?v=11#'+room;
 async function copyText(text,msg){
  try{await navigator.clipboard.writeText(text);toast(msg)}
  catch{const f=el('textarea');f.readOnly=true;f.value=text;f.rows=4;box('복사하기',el('p','길게 눌러 문구를 복사하세요.'),f);f.select()}
