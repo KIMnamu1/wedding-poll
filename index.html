@@ -29,29 +29,67 @@ footer{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px so
 #notice{background:#fff7ed;padding:14px;color:#9a3412;border-radius:12px}#toast{position:fixed;top:16px;left:16px;right:16px;margin:auto;max-width:384px;background:var(--ink);color:white;box-shadow:0 5px 20px #0f172a33;border-radius:12px;padding:14px 16px;z-index:5}
 dialog{width:min(410px,93vw);max-height:84dvh;color:var(--ink);border:0;border-radius:18px;padding:18px}dialog::backdrop{background:#0f172a66}#content{display:grid;gap:10px;margin-top:14px}#content p{color:var(--m);overflow-wrap:anywhere}article{background:var(--s);border-radius:12px;padding:12px}article:first-child{background:var(--mint);color:var(--deep)}article .minor{height:34px}dialog input{padding:9px;border:1px solid var(--l);border-radius:8px}#erase{color:#be123c;font-size:13px;align-self:center;padding:7px}
 @media(min-width:550px){.app{margin-top:16px}header{border:1px solid var(--l);border-radius:16px}}@media(max-width:365px){main{padding:12px}section{padding:11px}.nav{gap:0}.nav button{width:26px}.legend{gap:3px}h1{font-size:17px}.tools{gap:5px}.minor{padding:0 7px}}
+
+.calTop{margin:0 0 10px;gap:4px}.nav{gap:6px}.nav button{font-size:13px;font-weight:600;color:var(--m);border-radius:8px;min-width:39px;height:34px;background:var(--s)}.nav button[aria-pressed=true]{color:white;background:var(--b)}.nav .mono{font-size:13px;margin-right:2px}
+#picker{display:flex;align-items:center;gap:12px;margin-top:10px}.clock{position:relative;display:flex;flex:1;align-items:center;justify-content:space-evenly;background:#f8fafc;border:1px solid var(--l);border-radius:12px;overflow:hidden;min-width:0}.clock:before{content:'';position:absolute;inset:40px 4px;height:40px;background:var(--lite,#dbeafe);border-radius:8px;pointer-events:none}.clock b{position:relative;color:var(--b);font-size:18px}.wheel{height:120px;flex:1;overflow:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;position:relative;padding:40px 0;touch-action:pan-y;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}.wheel::-webkit-scrollbar{display:none}.wheel button{display:flex;width:100%;height:40px;scroll-snap-align:center;color:var(--m);font:500 16px 'JetBrains Mono',monospace}.wheel button.chosen{color:var(--b);font-weight:700;font-size:20px}.wheel button span{font:500 13px 'IBM Plex Sans KR',sans-serif}.wheel:focus-visible{outline:2px solid var(--b);outline-offset:-2px}#addTime{padding:10px 12px;border-radius:10px;min-height:46px}#heat-slots:empty{display:none}.nav button:focus-visible{outline-offset:1px}#picker[hidden]{display:none}#heat-slots .slot{font-size:13px;gap:3px;padding:0 9px}.slot span:last-child{font-size:12px}.nav button:disabled{opacity:1}
+@media(max-width:380px){.nav{gap:3px}.nav button{min-width:34px}.nav .mono{font-size:11px}.legend{font-size:10px;gap:3px}#picker{gap:7px}#addTime{padding:8px}.legend i{height:9px;width:9px}}
+@media(max-width:330px){.calTop{flex-wrap:wrap;justify-content:center;gap:8px}.legend{width:100%;justify-content:center}}
 </style></head><body><div class="app">
 <header><div class="row"><div><p class="eyebrow">청첩장 모임 일정표</p><h1>우리 언제 만날까?</h1></div><button id="responses">응답 확인 중</button></div>
 <button class="row" id="best"><span class="flex"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 .01 0M12 4.8l2.1 4.4 5 .65-3.65 3.43.9 4.98L12 15.9l-4.35 2.36.9-4.98L4.9 9.85l5-.65z"/></svg><span><b id="bestTitle">현재 최다 가능 시간</b><span id="bestText">친구들의 응답을 불러오고 있어요.</span></span></span><span class="mono" id="top">TOP 1</span></button></header>
 <main><div id="notice" role="alert" hidden></div>
-<label class="input flex"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-6 16-6 16 0v2z"/></svg><input id="voter-name" placeholder="내 이름 입력 (예: 김서현)" maxlength="20" aria-label="이름 또는 별명" autocomplete="off"></label>
-<section><div class="row calTop"><div class="nav flex"><button id="prev" aria-label="이전 달">‹</button><span class="mono" id="month"></span><button id="next" aria-label="다음 달">›</button></div><div class="legend flex"><i></i>0<i></i>2+<i></i>내 선택</div></div>
+<label class="input flex"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-6 16-6 16 0v2z"/></svg><input id="voter-name" placeholder="이름" maxlength="20" aria-label="이름" autocomplete="off"></label>
+<section><div class="row calTop"><div class="nav flex" aria-label="월 선택"><span class="mono">2027년</span><button id="m01">1월</button><button id="m02">2월</button><button id="m03">3월</button></div><div class="legend flex"><i></i>0<i></i>2+<i></i>내 선택</div></div>
 <div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div id="heat-cal"></div></section>
-<section><div class="row"><b id="inspect-title"></b><span id="inspect-friends"></span></div><div id="heat-slots"></div></section>
+<section><div class="row"><b id="inspect-title"></b><span id="inspect-friends"></span></div><div id="picker"><div class="clock"><div class="wheel" id="hour" role="spinbutton" aria-label="시" tabindex="0"></div><b>:</b><div class="wheel" id="minute" role="spinbutton" aria-label="분" tabindex="0"></div></div><button id="addTime" class="primary">＋ 시간 추가</button></div><div id="heat-slots"></div></section>
 <div class="row tools"><button class="minor" id="results">전체 결과 보기</button><button class="minor" id="share">초대 링크 복사</button><button class="minor" id="refresh" aria-label="새로고침"><svg viewBox="0 0 24 24"><path d="M20 10A8 8 0 1 0 19 16M20 5v5h-5"/></svg></button></div>
-<p class="hint">한국 시간 기준 · 여러 날짜와 시간을 선택할 수 있어요.<br>초대 링크가 있는 사람에게 이름과 가능 시간이 보여요.</p><button id="erase" hidden>내 응답 삭제</button></main>
-<footer><div class="row"><button id="summary"><span><small>선택한 시간</small><b class="mono" id="my-count">0개 슬롯</b></span></button><button id="save-grid-btn" class="primary" disabled><svg viewBox="0 0 24 24"><path d="M5 13H3v8h18v-8h-2M7 17h10M6 8l5-6 7 6-5 6z"/></svg><span id="label">내 가능 시간 저장</span></button></div></footer>
+<p class="hint">시와 분을 스크롤한 뒤 ‘시간 추가’를 눌러 주세요. (한국 시간)<br>초대 링크가 있는 사람에게 이름과 가능 시간이 보여요.</p><button id="erase" hidden>내 응답 삭제</button></main>
+<footer><div class="row"><button id="summary"><span><small>선택한 시간</small><b class="mono" id="my-count">0개</b></span></button><button id="save-grid-btn" class="primary" disabled><svg viewBox="0 0 24 24"><path d="M5 13H3v8h18v-8h-2M7 17h10M6 8l5-6 7 6-5 6z"/></svg><span id="label">내 가능 시간 저장</span></button></div></footer>
 </div><dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">×</button></div><div id="content"></div></dialog><div id="toast" role="status" hidden></div>
 <script>
 'use strict';
 const api='https://script.google.com/macros/s/AKfycbw0R7MPw_2Xw39jG-bSaYjAq4K8o6fSQiT3LVUmXYh2xHXnJ0vk4M4zTdxR5Py6iRHg/exec';
 const $=id=>document.getElementById(id),modal=$('modal'),area=$('content'),field=$('voter-name'),save=$('save-grid-btn');
 const [room,admin='']=location.hash.slice(1).split('.'),invited=/^[a-f0-9]{32}$/.test(room);
-const hours=['12:00','14:00','18:00','19:00','20:00'];
 const now=()=>new Date(Date.now()+32400000).toISOString().slice(0,16);
 const iso=d=>d.toISOString().slice(0,10);
 const label=s=>Number(s.slice(5,7))+'월 '+Number(s.slice(8,10))+'일 ('+'일월화수목금토'[new Date(s.slice(0,10)+'T00:00:00Z').getUTCDay()]+')'+(s.length>10?' '+s.slice(11):'');
 const shift=(date,n)=>{const d=new Date(date.slice(0,7)+'-01T00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return iso(d)};
-const firstDay=()=>{let d=now().slice(0,10);return now()>d+'T20:00'?iso(new Date(Date.parse(d)+86400000)):d};
+const months=['2027-01','2027-02','2027-03'];
+const inRange=s=>months.includes(s.slice(0,7));
+const firstDay=()=>{const d=now().slice(0,10);return inRange(d)?d:'2027-01-01'};
+const padded=n=>String(n).padStart(2,'0');
+function wheel(id,max,initial,unit){
+ const w=$(id),items=[];
+ const read=()=>Math.max(0,Math.min(max-1,Math.round(w.scrollTop/40)));
+ let active=-1;
+ function paint(){
+  const n=read();if(n===active)return;
+  items[active]?.classList.remove('chosen');items[n].classList.add('chosen');active=n;
+  w.setAttribute('aria-valuenow',n);w.setAttribute('aria-valuetext',padded(n)+unit)
+ }
+ function move(n){w.scrollTop=40*Math.max(0,Math.min(max-1,n));paint()}
+ w.setAttribute('aria-valuemin',0);w.setAttribute('aria-valuemax',max-1);
+ for(let n=0;n<max;n++){
+  const b=button(padded(n),()=>move(n),'num');b.append(el('span',unit));b.tabIndex=-1;items.push(b);w.append(b)
+ }
+ w.addEventListener('scroll',paint,{passive:true});w.onkeydown=e=>{
+  const n=read(),keys={ArrowUp:n-1,ArrowDown:n+1,PageUp:n-5,PageDown:n+5,Home:0,End:max-1};
+  if(Object.hasOwn(keys,e.key)){e.preventDefault();move(keys[e.key])}
+ };
+ move(initial);return ()=>padded(read())
+}
+const hour=wheel('hour',24,18,'시'),minute=wheel('minute',60,0,'분');
+function addTime(){
+ if(busy||fixed||!ready)return;
+ const time=day+'T'+hour()+':'+minute();
+ if(time<now()){toast('지난 시간은 선택할 수 없어요.');return}
+ if(selected.has(time)){toast('이미 추가한 시간이에요.');return}
+ if(selected.size>=120){toast('최대 120개까지 선택할 수 있어요.');return}
+ selected.add(time);dirty=true;render();toast(label(time)+' 추가했어요.')
+}
+$('addTime').onclick=addTime;
+months.forEach(m=>$('m'+m.slice(-2)).onclick=()=>{day=firstDay().startsWith(m)?firstDay():m+'-01';render()});
 let day=firstDay(),selected=new Set(),votes=[],fixed='',owner=false,busy=false,ready=false,dirty=false,device='',timer,first=true;
 const mine=()=>votes.find(v=>v.mine);
 function el(tag,s,cls){const n=document.createElement(tag);if(s!=null)n.textContent=s;if(cls)n.className=cls;return n}
@@ -74,9 +112,8 @@ function render(){
   const d=s.slice(0,10);if(!peaks.has(d))peaks.set(d,people.length);
   if(day===d)people.forEach(p=>names.add(p))
  }
- $('month').textContent=base.replace('-','. ');
- $('prev').disabled=base<=firstDay().slice(0,7);
- $('next').disabled=base>=shift(firstDay(),12).slice(0,7);
+ months.forEach(m=>$('m'+m.slice(-2)).setAttribute('aria-pressed',String(base===m)));
+ $('picker').hidden=!!fixed;$('addTime').disabled=busy||!ready||!!fixed;
  $('responses').textContent=!invited?'초대 전용':ready?votes.length+'명 응답':busy?'불러오는 중':'연결 확인';
  $('bestTitle').textContent=fixed?'모임 시간 확정':'현재 최다 가능 시간';
  const top=fixed||rank[0]?.[0],ties=rank.filter(x=>x[1].length===rank[0]?.[1].length).length;
@@ -85,28 +122,28 @@ function render(){
  const cal=$('heat-cal');cal.replaceChildren();
  const start=new Date(base+'-01T00:00Z'),last=new Date(Date.parse(shift(base,1))-86400000).getUTCDate();
  for(let i=1;i<=last;i++){
-  const d=base+'-'+String(i).padStart(2,'0'),peak=peaks.get(d)||0,chosen=hours.some(t=>selected.has(d+'T'+t));
+  const d=base+'-'+String(i).padStart(2,'0'),peak=peaks.get(d)||0,chosen=[...selected].some(t=>t.startsWith(d+'T'));
   const b=button(null,()=>{day=d;render()},'day'+(peak>=2?' popular':'')+(d===day?' active':'')+(chosen?' mine':'')+(fixed.startsWith(d)?' fixed':''));
-  b.disabled=d+'T20:00'<current&&!peak;b.append(el('span',i));if(i===1)b.style.gridColumnStart=start.getUTCDay()+1;
+  b.disabled=d+'T23:59'<current&&!peak;b.append(el('span',i));if(i===1)b.style.gridColumnStart=start.getUTCDay()+1;
   if(peak)b.append(el('small',peak+'명'));
   b.setAttribute('aria-label',label(d)+(chosen?' 선택함':'')+' 최대 '+peak+'명');b.setAttribute('aria-pressed',d===day);cal.append(b)
  }
- $('inspect-title').textContent=label(day)+' 시간대';$('inspect-friends').textContent=[...names].join(', ')||'복수 선택 가능';
+ $('inspect-title').textContent=label(day)+' 시간대';$('inspect-friends').textContent=[...names].join(', ')||'24시간제';
  const slots=$('heat-slots');slots.replaceChildren();
- for(const h of hours){
+ const times=[...new Set([...counts.keys(),...selected])].filter(s=>s.startsWith(day+'T')).sort();
+ for(const h of times.map(s=>s.slice(11))){
   const s=day+'T'+h,on=selected.has(s);
   const b=button(null,()=>{if(on)selected.delete(s);else selected.add(s);dirty=true;render()},'slot'+(on?' mine':'')+(s===fixed?' fixed':''));
-  b.append(el('span',h),el('span',(counts.get(s)?.length||0)+'명'));
+  b.append(el('span',h),el('span',((counts.get(s)||[]).length-(mine()?.slots.includes(s)?1:0)+(on?1:0))+'명'));
   b.setAttribute('aria-pressed',on);b.disabled=s<current||!!fixed||busy||!invited;
   if(s<current)b.style.opacity='.4';slots.append(b)
  }
- $('my-count').textContent=selected.size+'개 슬롯';
+ $('my-count').textContent=selected.size+'개';
  save.disabled=busy||!ready||!!fixed;field.disabled=busy||!!fixed||!invited;
  $('label').textContent=fixed?'모임 확정 완료':busy?'연결 중…':mine()?'내 가능 시간 수정':'내 가능 시간 저장';
  $('erase').hidden=!mine()||!!fixed;$('share').disabled=!invited;$('refresh').disabled=busy||!invited;
 }
-$('prev').onclick=()=>{day=[shift(day,-1),firstDay()].sort().pop();render()};
-$('next').onclick=()=>{day=shift(day,1);render()};field.oninput=()=>dirty=true;
+field.oninput=()=>dirty=true;
 async function sync(action='read',extra={}){
  if(busy||!invited||!device)return;
  busy=true;render();
@@ -117,7 +154,7 @@ async function sync(action='read',extra={}){
   const data=await r.json();
   if(data.error){notice(data.error);toast(data.error);return}
   if(!Array.isArray(data.votes))throw Error();
-  votes=data.votes;fixed=data.fixed;owner=data.admin;ready=true;notice('');
+  votes=data.votes.map(v=>({...v,slots:v.slots.filter(inRange)})).filter(v=>v.slots.length);fixed=inRange(data.fixed)?data.fixed:'';owner=data.admin;ready=true;notice('');
   if(!dirty||action!=='read'){
    const v=mine();field.value=v?.name||'';selected=new Set((v?.slots||[]).filter(s=>s>=now()));dirty=false;
    if(first||action==='fix')day=(fixed||[...selected][0]||ranking()[0]?.[0]||firstDay()).slice(0,10)
@@ -130,9 +167,9 @@ async function sync(action='read',extra={}){
  finally{clearTimeout(timeout);busy=false;render()}
 }
 save.onclick=()=>{
- if(!field.value.trim()){toast('이름 또는 별명을 입력해 주세요.');field.focus();return}
+ if(!field.value.trim()){toast('이름을 입력해 주세요.');field.focus();return}
  const slots=[...selected].filter(s=>s>=now()).sort();
- if(!slots.length){toast('날짜를 누른 뒤 가능한 시간을 선택해 주세요.');return}
+ if(!slots.length){toast('시간을 고른 뒤 ‘시간 추가’를 눌러 주세요.');return}
  sync('save',{name:field.value.trim(),slots})
 };
 $('refresh').onclick=()=>sync();
