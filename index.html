@@ -127,7 +127,7 @@ function loadDraft(){
   if(!Array.isArray(d.slots)||!d.slots.every(s=>/^2027-0[1-3]-\d\dT\d\d:\d\d$/.test(s))||typeof d.name!=='string')return;
   selected=new Set(d.slots.filter(s=>s>=now()));field.value=d.name;
   if(/^2027-0[1-3]-\d\d$/.test(d.day))day=d.day;
-  dirty=changed();if(dirty)toast('작성 중이던 응답을 불러왔어요. 저장 버튼을 눌러 주세요.')
+  dirty=changed();if(dirty)toast('작성 중이던 응답을 불러왔어요. 아직 제출 전이에요.')
  }catch{}
 }
 function revert(){field.value=mine()?.name||'';selected=new Set(savedTimes());dirty=false;clearDraft();render()}
@@ -146,7 +146,7 @@ function updateAdd(){
 function choose(d){
  if(fixed||!invited)return;
  day=d;render();$('inspect-title').textContent=label(d)+' 가능 시간';
- $('slotInfo').textContent='시간을 누르거나 시와 분을 스크롤해 추가하세요.';
+ $('slotInfo').textContent='제안된 시간을 누르거나 새 시간을 추가하세요.';
  const options=$('heat-slots');options.replaceChildren();
  const counts=new Map(ranking());
  const times=[...new Set([...counts.keys(),...selected])].filter(s=>s.startsWith(day+'T')&&s>=now()).sort();
@@ -205,7 +205,7 @@ function render(){
   const chip=el('span',null,'pill'),jump=button(label(s),()=>choose(s),'jump'),del=button('×',()=>toggleTime(s),'remove');
   jump.disabled=del.disabled=busy;del.setAttribute('aria-label',label(s)+' 선택 해제');chip.append(jump,del);list.append(chip)
  }
- if(!selected.size)list.append(el('p','달력에서 가능한 시간을 골라 주세요.','subtle'));
+ if(!selected.size)list.append(el('p','모든 시간을 뺐어요. 응답을 지우려면 아래 삭제를 눌러 주세요.','subtle'));
  field.disabled=busy||!!fixed||!invited||!ready;
  $('share').disabled=!invited;$('results').disabled=!ready||busy;
  $('results').textContent=fixed&&owner?'확정 일정 관리':'전체 결과 보기';
@@ -236,7 +236,7 @@ async function sync(action='read',extra={}){
   if(fixed&&when.open)when.close();
   first=false;
   if(!read){
-   modal.close();toast(action==='delete'?'내 응답을 삭제했어요.':action==='fix'?(fixed?'모임 시간을 확정했어요.':'투표를 다시 열었어요.'):'투표 완료 · '+selected.size+'개 시간을 저장했어요.')
+   modal.close();toast(action==='delete'?'내 응답을 삭제했어요.':action==='fix'?(fixed?'모임 시간을 확정했어요.':'투표를 다시 열었어요.'):'투표 완료 · 선택한 시간 '+selected.size+'개를 저장했어요.')
   }
  }catch{
   if(seq===requestNumber){notice(ready?'연결이 끊겼어요. 입력한 내용을 유지하고 있어요.':'응답을 불러오지 못했어요.');if(!read)toast('저장 여부를 확인하지 못했어요. 다시 시도해 주세요.')}
@@ -270,14 +270,14 @@ function results(){
   if(!fixed){
    const ar=el('div',null,'row');
    if(selected.has(s))ar.append(el('b','✓ 내 선택','subtle'));
-   else ar.append(button('나도 가능',()=>{if(toggleTime(s)){modal.close();toast('내 선택에 담았어요. 아래에서 투표를 저장해 주세요.')}},'minor fit'));
+   else ar.append(button('나도 가능',()=>{if(toggleTime(s)){modal.close();toast(dirty?'내 선택에 담았어요. 하단 버튼으로 제출해 주세요.':'저장된 선택으로 돌아왔어요.')}},'minor fit'));
    if(owner)ar.append(button('시간 확정',()=>confirmSlot(s)));a.append(ar)
   }
   area.append(a)
  }
 }
 $('best').onclick=$('responses').onclick=$('results').onclick=results;
-const guestURL=()=>location.origin+location.pathname+'?v=3#'+room;
+const guestURL=()=>location.origin+location.pathname+'?v=4#'+room;
 async function copyText(text,msg){
  try{await navigator.clipboard.writeText(text);toast(msg)}
  catch{const f=el('textarea');f.readOnly=true;f.value=text;f.rows=4;box('복사하기',el('p','길게 눌러 문구를 복사하세요.'),f);f.select()}
