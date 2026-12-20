@@ -72,11 +72,10 @@ const api='https://script.google.com/macros/s/AKfycbw0R7MPw_2Xw39jG-bSaYjAq4K8o6
 const $=id=>document.getElementById(id),modal=$('modal'),area=$('content'),field=$('voter-name'),save=$('save-grid-btn');
 const [room,admin='']=location.hash.slice(1).split('.'),invited=/^[a-f0-9]{32}$/.test(room);
 const now=()=>new Date(Date.now()+32400000).toISOString().slice(0,16);
-const iso=d=>d.toISOString().slice(0,10);
 const label=s=>Number(s.slice(5,7))+'월 '+Number(s.slice(8,10))+'일 ('+'일월화수목금토'[new Date(s.slice(0,10)+'T00:00:00Z').getUTCDay()]+')'+(s.length>10?' '+s.slice(11):'');
-const shift=(date,n)=>{const d=new Date(date.slice(0,7)+'-01T00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return iso(d)};
-const months=['2027-02','2027-03'];
-const inRange=s=>months.includes(s.slice(0,7));
+const monthEnds={'2027-02':28,'2027-03':21};
+const months=Object.keys(monthEnds);
+const inRange=s=>{const d=Number(s.slice(8,10));return d>=1&&d<=monthEnds[s.slice(0,7)]};
 const firstDay=()=>{const d=now().slice(0,10);return inRange(d)?d:'2027-02-01'};
 const padded=n=>String(n).padStart(2,'0');
 function wheel(id,max,unit){
@@ -135,13 +134,13 @@ function loadDraft(){
   if(fixed||d.base!==signature()||Date.now()-d.at>86400000){clearDraft();return}
   if(!Array.isArray(d.slots)||!d.slots.every(s=>/^2027-0[123]-\d\dT\d\d:\d\d$/.test(s))||typeof d.name!=='string')return;
   selected=new Set(d.slots.filter(s=>inRange(s)&&s>=now()));field.value=d.name;
-  if(/^2027-0[23]-\d\d$/.test(d.day))day=d.day;
+  if(/^2027-0[23]-\d\d$/.test(d.day)&&inRange(d.day))day=d.day;
   dirty=changed();if(dirty)toast('작성 중이던 응답을 불러왔어요. 아직 제출 전이에요.')
  }catch{}
 }
 function revert(){field.value=mine()?.name||'';selected=new Set(savedTimes());dirty=false;clearDraft();render()}
 function toggleTime(s){
- if(!ready||busy||fixed||s<now())return false;
+ if(!ready||busy||fixed||!inRange(s)||s<now())return false;
  if(selected.has(s))selected.delete(s);
  else{if(selected.size>=120){toast('최대 120개까지 고를 수 있어요.');return false}selected.add(s);lastTime=s.slice(11)}
  day=s.slice(0,10);remember();render();return true
@@ -153,7 +152,7 @@ function updateAdd(){
  $('addTime').textContent=t+(used?' 선택됨':s<now()?' 지난 시간':' 추가하기')
 }
 function choose(d){
- if(fixed||!invited)return;
+ if(fixed||!invited||!inRange(d))return;
  day=d;render();$('inspect-title').textContent=label(d)+' 가능 시간';
  $('slotInfo').textContent='제안된 시간을 누르거나 새 시간을 추가하세요.';
  const options=$('heat-slots');options.replaceChildren();
@@ -199,7 +198,7 @@ function render(){
  if(fixed){$('finalTitle').textContent=label(fixed);$('finalPeople').textContent='참석 가능 · '+(new Map(rank).get(fixed)||[]).join(', ')}
  months.forEach(m=>$('m'+m.slice(-2)).setAttribute('aria-pressed',String(base===m)));
  const cal=$('heat-cal');cal.replaceChildren();
- const start=new Date(base+'-01T00:00Z'),last=new Date(Date.parse(shift(base,1))-86400000).getUTCDate();
+ const start=new Date(base+'-01T00:00Z'),last=monthEnds[base];
  const dates=new Set([...selected].map(t=>t.slice(0,10)));
  for(let i=1;i<=last;i++){
   const d=base+'-'+padded(i),peak=peaks.get(d)||0,chosen=dates.has(d),sun=(start.getUTCDay()+i-1)%7===0;
@@ -286,7 +285,7 @@ function results(){
  }
 }
 $('best').onclick=$('responses').onclick=$('results').onclick=results;
-const guestURL=()=>location.origin+location.pathname+'?v=8#'+room;
+const guestURL=()=>location.origin+location.pathname+'?v=9#'+room;
 async function copyText(text,msg){
  try{await navigator.clipboard.writeText(text);toast(msg)}
  catch{const f=el('textarea');f.readOnly=true;f.value=text;f.rows=4;box('복사하기',el('p','길게 눌러 문구를 복사하세요.'),f);f.select()}
