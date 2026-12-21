@@ -55,7 +55,7 @@ dialog{padding:20px;overscroll-behavior:contain}dialog button[aria-label='닫기
 .adminBadge{display:inline-block;background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;margin-bottom:6px}.adminHelp{font-size:12px;color:#5b21b6;margin:4px 0 0}
 #groupTitle{font-size:15px;color:var(--b);margin-bottom:4px}#groupPanel h2{font-size:17px}#groupTotal{font-size:12px;color:var(--m);margin:7px 0 12px}#groupList{display:grid;gap:10px}.groupCard{background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px}.groupCard p{font-size:12px;color:var(--m);margin-top:5px}.groupCard .row{flex-wrap:wrap;justify-content:flex-start;margin-top:10px;gap:6px}.groupCard .minor{font-size:12px;padding:0 8px;min-height:36px;height:auto}.currentGroup{border-color:#8b5cf6;background:#f5f3ff}
 </style></head><body><div class="app">
-<header><div class="row"><div><span id="adminBadge" class="adminBadge" role="status" hidden>관리자 링크 · 권한 확인 중</span><p class="eyebrow">청첩장 모임 일정표</p><h1>식사합시다</h1><p id="adminHelp" class="adminHelp" hidden>전체 응답 확인 · 모임 시간 확정</p></div><button id="responses">응답 확인 중</button></div>
+<header><div class="row"><div><span id="adminBadge" class="adminBadge" role="status" hidden>관리자 링크 · 권한 확인 중</span><p class="eyebrow" id="adminSubtitle" hidden>청첩장 모임 일정표</p><h1>식사합시다</h1><p id="adminHelp" class="adminHelp" hidden>전체 응답 확인 · 모임 시간 확정</p></div><button id="responses">응답 확인 중</button></div>
 <button class="row" id="best"><span class="flex"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 .01 0M12 4.8l2.1 4.4 5 .65-3.65 3.43.9 4.98L12 15.9l-4.35 2.36.9-4.98L4.9 9.85l5-.65z"/></svg><span><b id="bestTitle">현재 최다 가능 시간</b><span id="bestText">친구들의 응답을 불러오고 있어요.</span></span></span><span class="mono" id="top">TOP 1</span></button></header>
 <main><div id="notice" role="alert" hidden></div>
 <section id="groupPanel" hidden><div class="row"><h2>모든 그룹 관리</h2><button class="minor" id="newGroup">+ 그룹 만들기</button></div><p id="groupTotal"></p><div id="groupList"></div></section>
@@ -200,6 +200,7 @@ function footer(){
 }
 function render(){
  renderGroups();
+ $('adminSubtitle').hidden=!owner;
  $('adminBadge').hidden=!admin;
  $('adminBadge').textContent=owner?'관리자 모드':ready?'관리자 권한 없음':'관리자 링크 · 권한 확인 중';
  $('adminHelp').hidden=!owner;
@@ -239,7 +240,7 @@ function render(){
 party.onchange=field.oninput=()=>{remember();footer()};$('undoEdits').onclick=revert;
 let activeGroup='default',groupName='기존 모임',allGroups=[],groupArchived=false;
 const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-const groupLink=g=>location.origin+location.pathname+'?v=15#'+(g.id==='default'?room:g.id);
+const groupLink=g=>location.origin+location.pathname+'?v=16#'+(g.id==='default'?room:g.id);
 function rankGroup(list){
  const map=new Map();
  for(const v of list)for(const s of v.slots.filter(inRange)){if(s<now())continue;if(!map.has(s))map.set(s,[]);map.get(s).push(v)}
