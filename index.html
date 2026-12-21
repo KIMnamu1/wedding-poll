@@ -66,9 +66,9 @@ dialog{padding:20px;overscroll-behavior:contain}dialog button[aria-label='닫기
 <div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div id="heat-cal"></div><p id="emptyHelp">가능한 날짜를 누르면 시간을 고를 수 있어요.</p></section>
 <section id="mineCard" hidden><div class="row"><h2>내가 고른 시간</h2><button id="undoEdits" hidden>변경 취소</button></div><div id="mineList"></div><button id="erase" hidden>내 응답 삭제</button></section>
 <section id="finalCard" hidden><h2 id="finalTitle"></h2><p class="subtle" id="finalPeople"></p><button class="primary" id="calendarFile">내 캘린더에 추가</button></section>
-<div class="row tools"><button class="minor" id="results">전체 결과 보기</button><button class="minor" id="share"><svg class="inline-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .2l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-4 4a5 5 0 0 0 7 7l2-2"/></svg><span id="shareLabel">초대 링크 복사</span></button></div>
+<div class="row tools" id="resultTools" hidden><button class="minor" id="results">전체 결과 보기</button></div>
 <p class="hint" id="privacy">시간은 한국 기준이며 같은 그룹의 링크를 받은 사람에게 이름, 인원과 가능 시간이 보여요.<br>응답 수정은 투표한 기기의 같은 브라우저에서 할 수 있어요.</p></main>
-<footer><div class="row"><button id="summary"><span><small id="stateText">여러 날짜 선택 가능</small><b id="my-count" aria-live="polite">0개 선택</b></span></button><button id="save-grid-btn" class="primary" disabled><span id="label">투표하기</span></button></div></footer></div>
+<footer><div class="row"><button id="summary"><span><small id="stateText">여러 날짜 선택 가능</small><b id="my-count" aria-live="polite">0개 선택</b></span></button><button id="save-grid-btn" class="primary" disabled><span id="label">선택완료</span></button></div></footer></div>
 <dialog id="when" aria-labelledby="inspect-title"><div class="row"><h2 id="inspect-title"></h2><button id="done" aria-label="닫기">×</button></div><p class="subtle" id="slotInfo"></p>
 <h3 id="existing">제안된 시간</h3><div id="heat-slots"></div><h3>직접 선택 <span class="subtle">· 24시간제</span></h3><div class="clock"><div class="wheel" id="hour" role="spinbutton" aria-label="시" tabindex="0"></div><b>:</b><div class="wheel" id="minute" role="spinbutton" aria-label="분" tabindex="0"></div></div><button id="addTime" class="primary">시간 추가</button></dialog>
 <dialog id="modal" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="닫기">×</button></div><div id="content"></div></dialog><div id="toast" role="status" hidden></div>
@@ -191,7 +191,7 @@ function footer(){
  $('my-count').textContent=fixed?'일정 확정':n?n+'개 선택  ∧':'시간 선택 전';
  $('stateText').textContent=fixed?'투표 마감':!ready?'청첩장 모임':done?'저장 완료':dirty?'아직 저장 전':'여러 날짜 선택 가능';
  $('summary').disabled=!!fixed;
- $('label').textContent=!invited?'초대 링크 필요':fixed?'확정 일정 복사':busy?'저장 중…':!ready?(waiting?'불러오는 중…':'다시 연결'):done?'투표 결과 보기':mine()?'변경사항 저장':'투표하기';
+ $('label').textContent=!invited?'초대 링크 필요':fixed?'확정 일정 복사':busy?'저장 중…':!ready?(waiting?'불러오는 중…':'다시 연결'):done?'투표 결과 보기':mine()?'변경사항 저장':'선택완료';
  save.disabled=groupArchived||busy||!invited||(!ready&&waiting)||!device;
  $('undoEdits').hidden=!dirty;
  $('mineCard').hidden=fixed!==''||(!n&&!mine());
@@ -207,7 +207,7 @@ function render(){
  for(const [s,people] of rank){const d=s.slice(0,10);if(!peaks.has(d))peaks.set(d,total(people))}
  const count=total(votes),top=fixed||rank[0]?.[0],ties=rank.filter(x=>total(x[1])===total(rank[0][1])).length;
  $('responses').textContent=!invited?'초대 전용':ready?count+'명 참여':waiting?'연결 중':'오프라인';
- $('responses').disabled=!ready||busy;$('results').hidden=!fixed;$('share').hidden=!!fixed;$('responses').setAttribute('aria-label',ready?count+'명 참여, 전체 결과 보기':'응답 확인 중');
+ $('responses').disabled=!ready||busy;$('results').hidden=!fixed;$('resultTools').hidden=!fixed;$('responses').setAttribute('aria-label',ready?count+'명 참여, 전체 결과 보기':'응답 확인 중');
  $('bestTitle').textContent=fixed?'모임 시간 확정':top?(ties>1?'가장 많이 겹치는 시간 · 공동 '+ties+'개':'가장 많이 겹치는 시간'):'가능한 날을 모두 골라 주세요';
  $('bestText').textContent=top?label(top)+' · '+total(new Map(rank).get(top))+'명 가능':!invited?'카톡에서 받은 초대 링크로 열어 주세요.':!ready?'친구들의 응답을 확인하고 있어요.':'날짜를 누르면 시간 선택창이 열려요.';
  $('top').textContent=top?'결과 보기 ›':'';$('best').disabled=!top||busy;
@@ -232,14 +232,14 @@ function render(){
  }
  if(!selected.size)list.append(el('p','모든 시간을 뺐어요. 응답을 지우려면 아래 삭제를 눌러 주세요.','subtle'));
  party.disabled=field.disabled=busy||!!fixed||!invited||!ready;
- $('share').disabled=!invited||groupArchived;$('results').disabled=!ready||busy;
+ $('results').disabled=!ready||busy;
  $('results').textContent=fixed&&owner?'확정 일정 관리':'전체 결과 보기';
  footer()
 }
 party.onchange=field.oninput=()=>{remember();footer()};$('undoEdits').onclick=revert;
 let activeGroup='default',groupName='기존 모임',allGroups=[],groupArchived=false;
 const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-const groupLink=g=>location.origin+location.pathname+'?v=14#'+(g.id==='default'?room:g.id);
+const groupLink=g=>location.origin+location.pathname+'?v=15#'+(g.id==='default'?room:g.id);
 function rankGroup(list){
  const map=new Map();
  for(const v of list)for(const s of v.slots.filter(inRange)){if(s<now())continue;if(!map.has(s))map.set(s,[]);map.get(s).push(v)}
@@ -375,7 +375,6 @@ async function copyText(text,msg){
  try{await navigator.clipboard.writeText(text);toast(msg)}
  catch{const f=el('textarea');f.readOnly=true;f.value=text;f.rows=4;box('복사하기',el('p','길게 눌러 문구를 복사하세요.'),f);f.select()}
 }
-$('share').onclick=()=>copyText(guestURL(),'친구용 링크를 복사했어요. 카톡에 붙여 넣으세요.');
 $('calendarFile').onclick=()=>{
  if(!fixed)return;
  const stamp=d=>d.toISOString().slice(0,19).replace(/[-:]/g,'')+'Z';
