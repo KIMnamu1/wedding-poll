@@ -14,7 +14,29 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://kimnamu1.github.io/wedding-poll/invitation.jpg">
 <title>식사합시다 · 청첩장 모임 일정표</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script id="startup-read">
+var initialRead=null;
+(()=>{
+ try{
+  const [r,a='']=location.hash.slice(1).split('.');
+  if(!/^[a-f0-9]{32}$/.test(r))return;
+  let d=localStorage.getItem('poll-device-v1');
+  if(!/^[a-f0-9]{32}$/.test(d||'')){
+   d=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+   localStorage.setItem('poll-device-v1',d);
+  }
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+  const promise=fetch('https://script.google.com/macros/s/AKfycbw0R7MPw_2Xw39jG-bSaYjAq4K8o6fSQiT3LVUmXYh2xHXnJ0vk4M4zTdxR5Py6iRHg/exec',{method:'POST',body:JSON.stringify({action:'read',room:r,admin:a,device:d,...(a?{group:'default'}:{})}),credentials:'omit',signal:controller.signal}).then(response=>{clearTimeout(timeout);return {response}},error=>{clearTimeout(timeout);return {error}});
+  initialRead={room:r,admin:a,device:d,controller,promise};
+ }catch{}
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"></noscript>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 :root{--b:#1d4ed8;--l:#e2e8f0;--s:#f1f5f9;--m:#475569;--ink:#0f172a;--mint:#d1fae5;--deep:#064e3b}
@@ -240,7 +262,7 @@ function render(){
 party.onchange=field.oninput=()=>{remember();footer()};$('undoEdits').onclick=revert;
 let activeGroup='default',groupName='기존 모임',allGroups=[],groupArchived=false;
 const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-const groupLink=g=>location.origin+location.pathname+'?v=16#'+(g.id==='default'?room:g.id);
+const groupLink=g=>location.origin+location.pathname+'?v=17#'+(g.id==='default'?room:g.id);
 function rankGroup(list){
  const map=new Map();
  for(const v of list)for(const s of v.slots.filter(inRange)){if(s<now())continue;if(!map.has(s))map.set(s,[]);map.get(s).push(v)}
@@ -308,9 +330,13 @@ async function sync(action='read',extra={}){
  const seq=++requestNumber;
  waiting=read;busy=!read;
  if(!read||!ready)render();
- const c=new AbortController(),timeout=setTimeout(()=>c.abort(),25000);
+ const pending=read&&first&&activeGroup==='default'&&typeof initialRead!=='undefined'&&initialRead?.room===room&&initialRead.admin===admin&&initialRead.device===device?initialRead:null;
+ if(pending)initialRead=null;
+ const c=pending?pending.controller:new AbortController(),timeout=setTimeout(()=>c.abort(),25000);
  try{
-  const r=await fetch(api,{method:'POST',body:JSON.stringify({action,room,admin,device,...(admin?{group:activeGroup}:{}),...extra}),credentials:'omit',signal:c.signal});
+  const early=pending?await pending.promise:null;
+  if(early?.error)throw early.error;
+  const r=early?early.response:await fetch(api,{method:'POST',body:JSON.stringify({action,room,admin,device,...(admin?{group:activeGroup}:{}),...extra}),credentials:'omit',signal:c.signal});
   if(!r.ok)throw Error();const data=await r.json();
   if(seq!==requestNumber)return;
   if(data.error){notice(data.error);toast(data.error);return}
