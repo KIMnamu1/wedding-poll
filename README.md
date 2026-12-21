@@ -35,7 +35,7 @@ function doPost(e){
   if(typeof p.room!=='string'||!/^[a-f0-9]{32}$/.test(p.room))return json({error:'초대 링크를 확인해 주세요.'});
   const root=digest(p.room)==='ROOM_SHA256';
   const admin=root&&typeof p.admin==='string'&&digest(p.admin)==='ADMIN_SHA256';
-  if(!lock.tryLock(8000))return json({error:'잠시 뒤 다시 눌러 주세요.'});
+  if(p.action!=='read'&&!lock.tryLock(8000))return json({error:'잠시 뒤 다시 눌러 주세요.'});
   const store=PropertiesService.getScriptProperties(),data=store.getProperties();
   let groups=[{id:'default',name:data.default_name||'기존 모임',archived:data.default_archived==='true'},...Object.keys(data).filter(k=>k.startsWith('g_')).map(k=>JSON.parse(data[k]))];
   let group=root?groups[0]:groups.find(g=>g.id!=='default'&&g.id===p.room);
