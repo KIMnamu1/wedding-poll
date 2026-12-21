@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="청첩장 모임 · 우리 언제 만날까?">
+<meta property="og:title" content="청첩장 모임 · 식사합시다">
 <meta property="og:image" content="https://kimnamu1.github.io/wedding-poll/invitation.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1720">
@@ -13,7 +13,7 @@
 <meta property="og:image:alt" content="초록 화관 안에서 서로 마주 보는 신랑과 신부">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://kimnamu1.github.io/wedding-poll/invitation.jpg">
-<title>우리 언제 만날까? · 청첩장 모임 일정표</title>
+<title>식사합시다 · 청첩장 모임 일정표</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -55,7 +55,7 @@ dialog{padding:20px;overscroll-behavior:contain}dialog button[aria-label='닫기
 .adminBadge{display:inline-block;background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;margin-bottom:6px}.adminHelp{font-size:12px;color:#5b21b6;margin:4px 0 0}
 #groupTitle{font-size:15px;color:var(--b);margin-bottom:4px}#groupPanel h2{font-size:17px}#groupTotal{font-size:12px;color:var(--m);margin:7px 0 12px}#groupList{display:grid;gap:10px}.groupCard{background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px}.groupCard p{font-size:12px;color:var(--m);margin-top:5px}.groupCard .row{flex-wrap:wrap;justify-content:flex-start;margin-top:10px;gap:6px}.groupCard .minor{font-size:12px;padding:0 8px;min-height:36px;height:auto}.currentGroup{border-color:#8b5cf6;background:#f5f3ff}
 </style></head><body><div class="app">
-<header><div class="row"><div><span id="adminBadge" class="adminBadge" role="status" hidden>관리자 링크 · 권한 확인 중</span><p class="eyebrow">청첩장 모임 일정표</p><h1>우리 언제 만날까?</h1><p id="adminHelp" class="adminHelp" hidden>전체 응답 확인 · 모임 시간 확정</p></div><button id="responses">응답 확인 중</button></div>
+<header><div class="row"><div><span id="adminBadge" class="adminBadge" role="status" hidden>관리자 링크 · 권한 확인 중</span><p class="eyebrow">청첩장 모임 일정표</p><h1>식사합시다</h1><p id="adminHelp" class="adminHelp" hidden>전체 응답 확인 · 모임 시간 확정</p></div><button id="responses">응답 확인 중</button></div>
 <button class="row" id="best"><span class="flex"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 .01 0M12 4.8l2.1 4.4 5 .65-3.65 3.43.9 4.98L12 15.9l-4.35 2.36.9-4.98L4.9 9.85l5-.65z"/></svg><span><b id="bestTitle">현재 최다 가능 시간</b><span id="bestText">친구들의 응답을 불러오고 있어요.</span></span></span><span class="mono" id="top">TOP 1</span></button></header>
 <main><div id="notice" role="alert" hidden></div>
 <section id="groupPanel" hidden><div class="row"><h2>모든 그룹 관리</h2><button class="minor" id="newGroup">+ 그룹 만들기</button></div><p id="groupTotal"></p><div id="groupList"></div></section>
@@ -114,7 +114,7 @@ function notice(s){$('notice').hidden=!s;$('notice').textContent=s;if(s&&device)
 function box(title,...nodes){$('heading').textContent=title;area.replaceChildren(...nodes);if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('close').onclick=()=>modal.close();
 const party=$('partySize');
-for(let n=1;n<=99;n++){const opt=el('option',n+'명');opt.value=String(n);party.append(opt)}
+for(let n=1;n<=4;n++){const opt=el('option',n+'명');opt.value=String(n);party.append(opt)}
 party.value='1';
 const sizeOf=v=>Number.isInteger(v?.size)&&v.size>=1&&v.size<=99?v.size:1;
 const total=(group=[])=>group.reduce((n,v)=>n+sizeOf(v),0);
@@ -146,12 +146,12 @@ function loadDraft(){
   if(!d)return;
   if(fixed||d.base!==signature()||Date.now()-d.at>86400000){clearDraft();return}
   if(!Array.isArray(d.slots)||!d.slots.every(s=>/^2027-0[123]-\d\dT\d\d:\d\d$/.test(s))||typeof d.name!=='string')return;
-  selected=new Set(d.slots.filter(s=>inRange(s)&&s>=now()));field.value=d.name;party.value=String(sizeOf(d));
+  selected=new Set(d.slots.filter(s=>inRange(s)&&s>=now()));field.value=d.name;party.value=String(Math.min(4,sizeOf(d)));
   if(/^2027-0[23]-\d\d$/.test(d.day)&&inRange(d.day))day=d.day;
   dirty=changed();if(dirty)toast('작성 중이던 응답을 불러왔어요. 아직 제출 전이에요.')
  }catch{}
 }
-function revert(){party.value=String(sizeOf(mine()));field.value=mine()?.name||'';selected=new Set(savedTimes());dirty=false;clearDraft();render()}
+function revert(){party.value=String(Math.min(4,sizeOf(mine())));field.value=mine()?.name||'';selected=new Set(savedTimes());dirty=false;clearDraft();render()}
 function toggleTime(s){
  if(!ready||busy||fixed||!inRange(s)||s<now())return false;
  if(selected.has(s))selected.delete(s);
@@ -192,7 +192,7 @@ function footer(){
  $('stateText').textContent=fixed?'투표 마감':!ready?'청첩장 모임':done?'저장 완료':dirty?'아직 저장 전':'여러 날짜 선택 가능';
  $('summary').disabled=!!fixed;
  $('label').textContent=!invited?'초대 링크 필요':fixed?'확정 일정 복사':busy?'저장 중…':!ready?(waiting?'불러오는 중…':'다시 연결'):done?'투표 결과 보기':mine()?'변경사항 저장':'투표하기';
- save.disabled=busy||!invited||(!ready&&waiting)||!device;
+ save.disabled=groupArchived||busy||!invited||(!ready&&waiting)||!device;
  $('undoEdits').hidden=!dirty;
  $('mineCard').hidden=fixed!==''||(!n&&!mine());
  $('erase').hidden=!mine()||!!fixed||busy;
@@ -211,7 +211,7 @@ function render(){
  $('bestTitle').textContent=fixed?'모임 시간 확정':top?(ties>1?'가장 많이 겹치는 시간 · 공동 '+ties+'개':'가장 많이 겹치는 시간'):'가능한 날을 모두 골라 주세요';
  $('bestText').textContent=top?label(top)+' · '+total(new Map(rank).get(top))+'명 가능':!invited?'카톡에서 받은 초대 링크로 열어 주세요.':!ready?'친구들의 응답을 확인하고 있어요.':'날짜를 누르면 시간 선택창이 열려요.';
  $('top').textContent=top?'결과 보기 ›':'';$('best').disabled=!top||busy;
- $('calendar').hidden=$('nameRow').hidden=!!fixed;$('finalCard').hidden=!fixed;
+ $('calendar').hidden=$('nameRow').hidden=!!fixed||groupArchived;$('finalCard').hidden=!fixed;
  if(fixed){$('finalTitle').textContent=label(fixed);$('finalPeople').textContent='참석 가능 · '+names(new Map(rank).get(fixed)||[])}
  months.forEach(m=>$('m'+m.slice(-2)).setAttribute('aria-pressed',String(base===m)));
  const cal=$('heat-cal');cal.replaceChildren();
@@ -232,14 +232,14 @@ function render(){
  }
  if(!selected.size)list.append(el('p','모든 시간을 뺐어요. 응답을 지우려면 아래 삭제를 눌러 주세요.','subtle'));
  party.disabled=field.disabled=busy||!!fixed||!invited||!ready;
- $('share').disabled=!invited;$('results').disabled=!ready||busy;
+ $('share').disabled=!invited||groupArchived;$('results').disabled=!ready||busy;
  $('results').textContent=fixed&&owner?'확정 일정 관리':'전체 결과 보기';
  footer()
 }
 party.onchange=field.oninput=()=>{remember();footer()};$('undoEdits').onclick=revert;
-let activeGroup='default',groupName='기존 모임',allGroups=[];
+let activeGroup='default',groupName='기존 모임',allGroups=[],groupArchived=false;
 const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-const groupLink=g=>location.origin+location.pathname+'?v=13#'+(g.id==='default'?room:g.id);
+const groupLink=g=>location.origin+location.pathname+'?v=14#'+(g.id==='default'?room:g.id);
 function rankGroup(list){
  const map=new Map();
  for(const v of list)for(const s of v.slots.filter(inRange)){if(s<now())continue;if(!map.has(s))map.set(s,[]);map.get(s).push(v)}
@@ -250,10 +250,11 @@ function renderGroups(){
  $('groupTitle').textContent=groupName;
  $('groupTitle').hidden=!ready;
  if(!owner)return;
- $('groupTotal').textContent=allGroups.length+'개 그룹 · '+allGroups.reduce((n,g)=>n+total(g.votes),0)+'명 응답';
+ const active=allGroups.filter(g=>!g.archived);
+ $('groupTotal').textContent=active.length+'개 그룹 · '+active.reduce((n,g)=>n+total(g.votes),0)+'명 응답';
  $('newGroup').disabled=busy||waiting;
  const list=$('groupList');list.replaceChildren();
- for(const g of allGroups){
+ for(const g of active){
   const card=el('article',null,'groupCard'+(g.id===activeGroup?' currentGroup':''));
   card.append(el('b',g.name),el('p',total(g.votes)+'명 · '+g.votes.length+'개 응답'));
   if(g.fixed)card.append(el('p','확정 · '+label(g.fixed)));
@@ -264,8 +265,19 @@ function renderGroups(){
   const copy=button('친구 링크 복사',()=>copyText(groupLink(g),g.name+' 친구용 링크를 복사했어요.'));
   const rename=button('이름 변경',()=>groupDialog(g));
   copy.disabled=rename.disabled=busy||waiting;
-  controls.append(view,copy,rename);card.append(controls);list.append(card)
+  const remove=button('그룹 삭제',()=>confirmGroupDelete(g));remove.disabled=busy||waiting;
+  controls.append(view,copy,rename,remove);card.append(controls);list.append(card)
  }
+
+ const deleted=allGroups.filter(g=>g.archived);
+ if(deleted.length){
+  const detail=el('details'),summary=el('summary','삭제한 그룹 ('+deleted.length+')');detail.append(summary);
+  for(const g of deleted){const row=el('div',null,'row'),restore=button('복원',()=>sync('restoreGroup',{group:g.id}));restore.disabled=busy||waiting;row.append(el('span',g.name),restore);detail.append(row)}
+  list.append(detail);
+ }
+}
+function confirmGroupDelete(g){
+ box('그룹 삭제',el('p','‘'+g.name+'’ 그룹을 삭제할까요? 친구용 링크는 닫히며, 응답은 보관되어 삭제한 그룹에서 복원할 수 있어요.'),button('그룹 삭제',()=>{if(dirty){toast('작성 중인 응답을 먼저 저장하거나 변경 취소해 주세요.');return}sync('deleteGroup',{group:g.id})},'primary'));
 }
 async function switchGroup(id){
  if(busy||waiting||id===activeGroup)return;
@@ -303,12 +315,12 @@ async function sync(action='read',extra={}){
   if(data.error){notice(data.error);toast(data.error);return}
   if(!Array.isArray(data.votes))throw Error();
   if(data.group){
-   activeGroup=data.group.id;groupName=data.group.name;draftKey='poll-draft-v3-'+room+(activeGroup==='default'?'':'.'+activeGroup);
+   activeGroup=data.group.id;groupName=data.group.name;groupArchived=!!data.group.archived;draftKey='poll-draft-v3-'+room+(activeGroup==='default'?'':'.'+activeGroup);
   }
   if(Array.isArray(data.groups))allGroups=data.groups.map(g=>({...g,votes:g.votes.map(v=>({...v,slots:v.slots.filter(inRange)})).filter(v=>v.slots.length)}));
   votes=data.votes.map(v=>({...v,slots:v.slots.filter(inRange)})).filter(v=>v.slots.length);fixed=inRange(data.fixed)?data.fixed:'';owner=data.admin;ready=true;notice('');
   if(!dirty||(!read&&action!=='fix')||fixed){
-   const v=mine();party.value=String(sizeOf(v));field.value=v?.name||'';selected=new Set(savedTimes());dirty=false;
+   const v=mine();party.value=String(Math.min(4,sizeOf(v)));field.value=v?.name||'';selected=new Set(savedTimes());dirty=false;
    if(first||action==='fix')day=(fixed||[...selected][0]||ranking()[0]?.[0]||firstDay()).slice(0,10);
    if(!read||fixed)clearDraft();else if(first)loadDraft();
    if(first&&selected.size)lastTime=[...selected][0].slice(11);
@@ -316,7 +328,7 @@ async function sync(action='read',extra={}){
   if(fixed&&when.open)when.close();
   first=false;
   if(!read){
-   modal.close();toast(action==='delete'?'내 응답을 삭제했어요.':action==='fix'?(fixed?'모임 시간을 확정했어요.':'투표를 다시 열었어요.'):action==='createGroup'?'새 그룹을 만들었어요. 친구용 링크를 복사해 보내세요.':action==='renameGroup'?'그룹 이름을 바꿨어요.':'투표 완료 · 선택한 시간 '+selected.size+'개를 저장했어요.')
+   modal.close();toast(action==='delete'?'내 응답을 삭제했어요.':action==='fix'?(fixed?'모임 시간을 확정했어요.':'투표를 다시 열었어요.'):action==='createGroup'?'새 그룹을 만들었어요. 친구용 링크를 복사해 보내세요.':action==='renameGroup'?'그룹 이름을 바꿨어요.':action==='deleteGroup'?'그룹을 삭제했어요. 삭제한 그룹에서 복원할 수 있어요.':action==='restoreGroup'?'그룹을 복원했어요.':'투표 완료 · 선택한 시간 '+selected.size+'개를 저장했어요.')
   }
  }catch{
   if(seq===requestNumber){notice(ready?'연결이 끊겼어요. 입력한 내용을 유지하고 있어요.':'응답을 불러오지 못했어요.');if(!read)toast('저장 여부를 확인하지 못했어요. 다시 시도해 주세요.')}
@@ -327,6 +339,7 @@ function submit(){
  if(!ready){sync();return}
  if(mine()&&!dirty){results();return}
  if(!field.value.trim()){toast('이름을 입력해 주세요.');field.focus();return}
+ if(!Number.isInteger(Number(party.value))||Number(party.value)<1||Number(party.value)>4){toast('인원은 본인 포함 1~4명으로 선택해 주세요.');return}
  const slots=live();
  if(!slots.length){toast('달력에서 가능한 날을 눌러 시간을 골라 주세요.');$('calendar').scrollIntoView({block:'center'});return}
  sync('save',{name:field.value.trim(),size:Number(party.value),slots})
