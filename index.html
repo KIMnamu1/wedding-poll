@@ -52,8 +52,9 @@ dialog{padding:20px;overscroll-behavior:contain}dialog button[aria-label='닫기
 @media(max-width:550px){#when{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}#when:before{content:'';display:block;width:36px;height:4px;border-radius:6px;background:#e2e8f0;margin:-9px auto 14px}}
 @media(max-width:380px){main{padding:12px}.nav button{min-width:35px}.legend{font-size:11px}.nav .mono{font-size:12px}.day{height:40px}#bestText{font-size:12px}.nav{gap:3px}#when{padding-inline:16px}}#content textarea{width:100%;font:inherit;resize:vertical;border:1px solid var(--l);border-radius:10px;padding:10px}#when #addTime:disabled{background:var(--s);color:var(--m);opacity:1}.wheel button{cursor:pointer}#mineCard{scroll-margin-block:80px}#best #top{font-size:12px}#bestText{line-height:1.5}.pill .remove{font-weight:400}#responses[disabled]{color:var(--m)}.day:disabled{opacity:.78}#share{min-height:43px}
 .nameFields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nameFields .input{min-width:0}.party{padding:0 10px;gap:5px}.party span{font-size:13px;line-height:1.25}.party small{display:block;font-size:10px}.party select{font:inherit;font-size:16px;font-weight:600;color:var(--ink);border:0;background:white;height:46px;padding:0 2px;cursor:pointer}
+.adminBadge{display:inline-block;background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;margin-bottom:6px}.adminHelp{font-size:12px;color:#5b21b6;margin:4px 0 0}
 </style></head><body><div class="app">
-<header><div class="row"><div><p class="eyebrow">청첩장 모임 일정표</p><h1>우리 언제 만날까?</h1></div><button id="responses">응답 확인 중</button></div>
+<header><div class="row"><div><span id="adminBadge" class="adminBadge" role="status" hidden>관리자 링크 · 권한 확인 중</span><p class="eyebrow">청첩장 모임 일정표</p><h1>우리 언제 만날까?</h1><p id="adminHelp" class="adminHelp" hidden>전체 응답 확인 · 모임 시간 확정</p></div><button id="responses">응답 확인 중</button></div>
 <button class="row" id="best"><span class="flex"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 .01 0M12 4.8l2.1 4.4 5 .65-3.65 3.43.9 4.98L12 15.9l-4.35 2.36.9-4.98L4.9 9.85l5-.65z"/></svg><span><b id="bestTitle">현재 최다 가능 시간</b><span id="bestText">친구들의 응답을 불러오고 있어요.</span></span></span><span class="mono" id="top">TOP 1</span></button></header>
 <main><div id="notice" role="alert" hidden></div>
 <div class="nameFields" id="nameRow"><label class="input flex"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-6 16-6 16 0v2z"/></svg><input id="voter-name" placeholder="이름" maxlength="20" aria-label="이름" autocomplete="off"></label>
@@ -194,6 +195,9 @@ function footer(){
  $('undoEdits').disabled=busy
 }
 function render(){
+ $('adminBadge').hidden=!admin;
+ $('adminBadge').textContent=owner?'관리자 모드':ready?'관리자 권한 없음':'관리자 링크 · 권한 확인 중';
+ $('adminHelp').hidden=!owner;
  const rank=ranking(),peaks=new Map(),base=day.slice(0,7),current=now();
  for(const [s,people] of rank){const d=s.slice(0,10);if(!peaks.has(d))peaks.set(d,total(people))}
  const count=total(votes),top=fixed||rank[0]?.[0],ties=rank.filter(x=>total(x[1])===total(rank[0][1])).length;
@@ -293,7 +297,7 @@ function results(){
  }
 }
 $('best').onclick=$('responses').onclick=$('results').onclick=results;
-const guestURL=()=>location.origin+location.pathname+'?v=11#'+room;
+const guestURL=()=>location.origin+location.pathname+'?v=12#'+room;
 async function copyText(text,msg){
  try{await navigator.clipboard.writeText(text);toast(msg)}
  catch{const f=el('textarea');f.readOnly=true;f.value=text;f.rows=4;box('복사하기',el('p','길게 눌러 문구를 복사하세요.'),f);f.select()}
