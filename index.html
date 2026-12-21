@@ -53,10 +53,13 @@ dialog{padding:20px;overscroll-behavior:contain}dialog button[aria-label='닫기
 @media(max-width:380px){main{padding:12px}.nav button{min-width:35px}.legend{font-size:11px}.nav .mono{font-size:12px}.day{height:40px}#bestText{font-size:12px}.nav{gap:3px}#when{padding-inline:16px}}#content textarea{width:100%;font:inherit;resize:vertical;border:1px solid var(--l);border-radius:10px;padding:10px}#when #addTime:disabled{background:var(--s);color:var(--m);opacity:1}.wheel button{cursor:pointer}#mineCard{scroll-margin-block:80px}#best #top{font-size:12px}#bestText{line-height:1.5}.pill .remove{font-weight:400}#responses[disabled]{color:var(--m)}.day:disabled{opacity:.78}#share{min-height:43px}
 .nameFields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nameFields .input{min-width:0}.party{padding:0 10px;gap:5px}.party span{font-size:13px;line-height:1.25}.party small{display:block;font-size:10px}.party select{font:inherit;font-size:16px;font-weight:600;color:var(--ink);border:0;background:white;height:46px;padding:0 2px;cursor:pointer}
 .adminBadge{display:inline-block;background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;margin-bottom:6px}.adminHelp{font-size:12px;color:#5b21b6;margin:4px 0 0}
+#groupTitle{font-size:15px;color:var(--b);margin-bottom:4px}#groupPanel h2{font-size:17px}#groupTotal{font-size:12px;color:var(--m);margin:7px 0 12px}#groupList{display:grid;gap:10px}.groupCard{background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px}.groupCard p{font-size:12px;color:var(--m);margin-top:5px}.groupCard .row{flex-wrap:wrap;justify-content:flex-start;margin-top:10px;gap:6px}.groupCard .minor{font-size:12px;padding:0 8px;min-height:36px;height:auto}.currentGroup{border-color:#8b5cf6;background:#f5f3ff}
 </style></head><body><div class="app">
 <header><div class="row"><div><span id="adminBadge" class="adminBadge" role="status" hidden>관리자 링크 · 권한 확인 중</span><p class="eyebrow">청첩장 모임 일정표</p><h1>우리 언제 만날까?</h1><p id="adminHelp" class="adminHelp" hidden>전체 응답 확인 · 모임 시간 확정</p></div><button id="responses">응답 확인 중</button></div>
 <button class="row" id="best"><span class="flex"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 .01 0M12 4.8l2.1 4.4 5 .65-3.65 3.43.9 4.98L12 15.9l-4.35 2.36.9-4.98L4.9 9.85l5-.65z"/></svg><span><b id="bestTitle">현재 최다 가능 시간</b><span id="bestText">친구들의 응답을 불러오고 있어요.</span></span></span><span class="mono" id="top">TOP 1</span></button></header>
 <main><div id="notice" role="alert" hidden></div>
+<section id="groupPanel" hidden><div class="row"><h2>모든 그룹 관리</h2><button class="minor" id="newGroup">+ 그룹 만들기</button></div><p id="groupTotal"></p><div id="groupList"></div></section>
+<h2 id="groupTitle" hidden></h2>
 <div class="nameFields" id="nameRow"><label class="input flex"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-6 16-6 16 0v2z"/></svg><input id="voter-name" placeholder="이름" maxlength="20" aria-label="이름" autocomplete="off"></label>
 <label class="input flex party"><span>인원<small>본인 포함</small></span><select id="partySize" aria-label="인원 (본인 포함)" disabled></select></label></div>
 <section id="calendar"><div class="row calTop"><div class="nav flex" aria-label="월 선택"><span class="mono">2027년</span><button id="m02">2월</button><button id="m03">3월</button></div><div class="legend flex"><i></i>2명 이상 <i></i>내 선택</div></div>
@@ -64,7 +67,7 @@ dialog{padding:20px;overscroll-behavior:contain}dialog button[aria-label='닫기
 <section id="mineCard" hidden><div class="row"><h2>내가 고른 시간</h2><button id="undoEdits" hidden>변경 취소</button></div><div id="mineList"></div><button id="erase" hidden>내 응답 삭제</button></section>
 <section id="finalCard" hidden><h2 id="finalTitle"></h2><p class="subtle" id="finalPeople"></p><button class="primary" id="calendarFile">내 캘린더에 추가</button></section>
 <div class="row tools"><button class="minor" id="results">전체 결과 보기</button><button class="minor" id="share"><svg class="inline-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .2l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-4 4a5 5 0 0 0 7 7l2-2"/></svg><span id="shareLabel">초대 링크 복사</span></button></div>
-<p class="hint" id="privacy">시간은 한국 기준이며 링크를 받은 사람에게 이름, 인원과 가능 시간이 보여요.<br>응답 수정은 투표한 기기의 같은 브라우저에서 할 수 있어요.</p></main>
+<p class="hint" id="privacy">시간은 한국 기준이며 같은 그룹의 링크를 받은 사람에게 이름, 인원과 가능 시간이 보여요.<br>응답 수정은 투표한 기기의 같은 브라우저에서 할 수 있어요.</p></main>
 <footer><div class="row"><button id="summary"><span><small id="stateText">여러 날짜 선택 가능</small><b id="my-count" aria-live="polite">0개 선택</b></span></button><button id="save-grid-btn" class="primary" disabled><span id="label">투표하기</span></button></div></footer></div>
 <dialog id="when" aria-labelledby="inspect-title"><div class="row"><h2 id="inspect-title"></h2><button id="done" aria-label="닫기">×</button></div><p class="subtle" id="slotInfo"></p>
 <h3 id="existing">제안된 시간</h3><div id="heat-slots"></div><h3>직접 선택 <span class="subtle">· 24시간제</span></h3><div class="clock"><div class="wheel" id="hour" role="spinbutton" aria-label="시" tabindex="0"></div><b>:</b><div class="wheel" id="minute" role="spinbutton" aria-label="분" tabindex="0"></div></div><button id="addTime" class="primary">시간 추가</button></dialog>
@@ -124,7 +127,8 @@ function ranking(){
  }
  return [...map].sort(([a,v],[b,w])=>total(w)-total(v)||a.localeCompare(b))
 }
-const when=$('when'),draftKey='poll-draft-v3-'+room,storedKey='poll-device-v1';
+const when=$('when'),storedKey='poll-device-v1';
+let draftKey='poll-draft-v3-'+room;
 let lastTime='18:00',waiting=false;
 const live=()=>[...selected].sort().filter(s=>s>=now());
 const savedTimes=()=>[...(mine()?.slots||[])].filter(s=>s>=now()).sort();
@@ -195,6 +199,7 @@ function footer(){
  $('undoEdits').disabled=busy
 }
 function render(){
+ renderGroups();
  $('adminBadge').hidden=!admin;
  $('adminBadge').textContent=owner?'관리자 모드':ready?'관리자 권한 없음':'관리자 링크 · 권한 확인 중';
  $('adminHelp').hidden=!owner;
@@ -232,6 +237,57 @@ function render(){
  footer()
 }
 party.onchange=field.oninput=()=>{remember();footer()};$('undoEdits').onclick=revert;
+let activeGroup='default',groupName='기존 모임',allGroups=[];
+const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+const groupLink=g=>location.origin+location.pathname+'?v=13#'+(g.id==='default'?room:g.id);
+function rankGroup(list){
+ const map=new Map();
+ for(const v of list)for(const s of v.slots.filter(inRange)){if(s<now())continue;if(!map.has(s))map.set(s,[]);map.get(s).push(v)}
+ return [...map].sort(([a,v],[b,w])=>total(w)-total(v)||a.localeCompare(b));
+}
+function renderGroups(){
+ $('groupPanel').hidden=!owner;
+ $('groupTitle').textContent=groupName;
+ $('groupTitle').hidden=!ready;
+ if(!owner)return;
+ $('groupTotal').textContent=allGroups.length+'개 그룹 · '+allGroups.reduce((n,g)=>n+total(g.votes),0)+'명 응답';
+ $('newGroup').disabled=busy||waiting;
+ const list=$('groupList');list.replaceChildren();
+ for(const g of allGroups){
+  const card=el('article',null,'groupCard'+(g.id===activeGroup?' currentGroup':''));
+  card.append(el('b',g.name),el('p',total(g.votes)+'명 · '+g.votes.length+'개 응답'));
+  if(g.fixed)card.append(el('p','확정 · '+label(g.fixed)));
+  else{const top=rankGroup(g.votes)[0];card.append(el('p',top?'추천 · '+label(top[0])+' · '+total(top[1])+'명':'아직 가능한 시간이 없어요.'))}
+  const controls=el('div',null,'row');
+  const view=button(g.id===activeGroup?'상세 결과':'이 그룹 보기',()=>g.id===activeGroup?results():switchGroup(g.id));
+  view.disabled=busy||waiting;
+  const copy=button('친구 링크 복사',()=>copyText(groupLink(g),g.name+' 친구용 링크를 복사했어요.'));
+  const rename=button('이름 변경',()=>groupDialog(g));
+  copy.disabled=rename.disabled=busy||waiting;
+  controls.append(view,copy,rename);card.append(controls);list.append(card)
+ }
+}
+async function switchGroup(id){
+ if(busy||waiting||id===activeGroup)return;
+ if(dirty){box('그룹 전환',el('p','작성 중인 응답은 임시 보관돼요. 다른 그룹으로 이동할까요?'),button('이동하기',()=>{modal.close();openGroup(id)},'primary'));return}
+ openGroup(id)
+}
+function openGroup(id){
+ activeGroup=id;draftKey='poll-draft-v3-'+room+(id==='default'?'':'.'+id);
+ votes=[];selected=new Set();fixed='';field.value='';party.value='1';dirty=false;ready=false;first=true;day=firstDay();
+ sync();
+}
+function groupDialog(g){
+ const input=el('input');input.placeholder='예) 회사 친구';input.maxLength=30;input.value=g?g.name:'';input.setAttribute('aria-label','그룹 이름');
+ const token=randomToken();
+ box(g?'그룹 이름 변경':'새 그룹 만들기',el('p','이 그룹에 보낼 친구용 링크가 따로 만들어져요.'),input,button(g?'이름 저장':'그룹 만들기',()=>{
+  const name=input.value.trim();if(!name){toast('그룹 이름을 입력해 주세요.');input.focus();return}
+  if(dirty){toast('작성 중인 응답을 먼저 저장하거나 변경 취소해 주세요.');return}
+  sync(g?'renameGroup':'createGroup',{name,token,group:g?g.id:activeGroup});
+ },'primary'));input.focus();
+}
+$('newGroup').onclick=()=>groupDialog();
+
 let requestNumber=0;
 async function sync(action='read',extra={}){
  const read=action==='read';
@@ -241,11 +297,15 @@ async function sync(action='read',extra={}){
  if(!read||!ready)render();
  const c=new AbortController(),timeout=setTimeout(()=>c.abort(),25000);
  try{
-  const r=await fetch(api,{method:'POST',body:JSON.stringify({action,room,admin,device,...extra}),credentials:'omit',signal:c.signal});
+  const r=await fetch(api,{method:'POST',body:JSON.stringify({action,room,admin,device,...(admin?{group:activeGroup}:{}),...extra}),credentials:'omit',signal:c.signal});
   if(!r.ok)throw Error();const data=await r.json();
   if(seq!==requestNumber)return;
   if(data.error){notice(data.error);toast(data.error);return}
   if(!Array.isArray(data.votes))throw Error();
+  if(data.group){
+   activeGroup=data.group.id;groupName=data.group.name;draftKey='poll-draft-v3-'+room+(activeGroup==='default'?'':'.'+activeGroup);
+  }
+  if(Array.isArray(data.groups))allGroups=data.groups.map(g=>({...g,votes:g.votes.map(v=>({...v,slots:v.slots.filter(inRange)})).filter(v=>v.slots.length)}));
   votes=data.votes.map(v=>({...v,slots:v.slots.filter(inRange)})).filter(v=>v.slots.length);fixed=inRange(data.fixed)?data.fixed:'';owner=data.admin;ready=true;notice('');
   if(!dirty||(!read&&action!=='fix')||fixed){
    const v=mine();party.value=String(sizeOf(v));field.value=v?.name||'';selected=new Set(savedTimes());dirty=false;
@@ -256,7 +316,7 @@ async function sync(action='read',extra={}){
   if(fixed&&when.open)when.close();
   first=false;
   if(!read){
-   modal.close();toast(action==='delete'?'내 응답을 삭제했어요.':action==='fix'?(fixed?'모임 시간을 확정했어요.':'투표를 다시 열었어요.'):'투표 완료 · 선택한 시간 '+selected.size+'개를 저장했어요.')
+   modal.close();toast(action==='delete'?'내 응답을 삭제했어요.':action==='fix'?(fixed?'모임 시간을 확정했어요.':'투표를 다시 열었어요.'):action==='createGroup'?'새 그룹을 만들었어요. 친구용 링크를 복사해 보내세요.':action==='renameGroup'?'그룹 이름을 바꿨어요.':'투표 완료 · 선택한 시간 '+selected.size+'개를 저장했어요.')
   }
  }catch{
   if(seq===requestNumber){notice(ready?'연결이 끊겼어요. 입력한 내용을 유지하고 있어요.':'응답을 불러오지 못했어요.');if(!read)toast('저장 여부를 확인하지 못했어요. 다시 시도해 주세요.')}
@@ -279,7 +339,7 @@ function confirmSlot(s){
 }
 function results(){
  if(busy||!ready)return;
- box('전체 결과 · '+total(votes)+'명 참여');
+ box(groupName+' 결과 · '+total(votes)+'명 참여');
  if(fixed){area.append(el('b','확정 · '+label(fixed)));if(owner)area.append(button('확정 취소',()=>confirmSlot('')))}
  const list=ranking();if(!list.length)area.append(el('p','아직 저장된 시간이 없어요. 첫 투표를 해 주세요.'));
  if(dirty&&!fixed)area.append(el('p','아직 저장하지 않은 변경사항은 결과에 포함되지 않아요.'));
@@ -297,7 +357,7 @@ function results(){
  }
 }
 $('best').onclick=$('responses').onclick=$('results').onclick=results;
-const guestURL=()=>location.origin+location.pathname+'?v=12#'+room;
+const guestURL=()=>groupLink({id:owner?activeGroup:(activeGroup==='default'?'default':room)});
 async function copyText(text,msg){
  try{await navigator.clipboard.writeText(text);toast(msg)}
  catch{const f=el('textarea');f.readOnly=true;f.value=text;f.rows=4;box('복사하기',el('p','길게 눌러 문구를 복사하세요.'),f);f.select()}
@@ -320,7 +380,7 @@ if(invited){
   }
  }catch{device='';notice('일반 브라우저에서 저장을 허용하고 다시 열어 주세요.')}
  if(device){
-  sync();const refresh=()=>{if(!document.hidden&&!modal.open&&!when.open&&!busy&&document.activeElement!==field)sync()};
+  sync();const refresh=()=>{if(!document.hidden&&!modal.open&&!when.open&&!busy&&document.activeElement!==field&&document.activeElement!==party)sync()};
   document.addEventListener('visibilitychange',refresh);setInterval(refresh,60000)
  }
 }
